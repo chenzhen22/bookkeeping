@@ -1,1 +1,1 @@
-{ "usingComponents": [] }
+{ "usingComponents": { "chart": "/components/chart/chart" } }

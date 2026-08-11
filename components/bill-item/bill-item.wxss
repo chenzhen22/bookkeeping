@@ -1,6 +1,10 @@
-.row { display: flex; align-items: center; padding: 12px; border-bottom: 1px solid #f5f7f9; }
+.swipe { position: relative; overflow: hidden; border-bottom: 1px solid #f5f7f9; }
+.del-btn { position: absolute; right: 0; top: 0; bottom: 0; width: 72px; display: flex; align-items: center; justify-content: center; background: #f0506e; color: #fff; font-size: 14px; }
+.row { display: flex; align-items: center; padding: 12px; background: #fff; }
+.swipe-row { position: relative; }
+.swipe-row.trans { transition: transform .18s ease; }
 .icon { width: 36px; height: 36px; border-radius: 50%; background: #f3f6f9; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-right: 10px; flex-shrink: 0; }
-.mid { flex: 1; }
+.mid { flex: 1; min-width: 0; }
 .title { font-size: 14px; color: #1a2b33; }
 .sub { font-size: 11px; color: #9aa5b1; }
 .amt { font-size: 15px; font-weight: 600; color: #1a2b33; }

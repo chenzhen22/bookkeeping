@@ -80,6 +80,10 @@ Page({
       }
     });
   },
+  onItemDelete(e) {
+    // 左滑删除：直接复用确认删除流程
+    this.confirmDelete(e.detail.bill);
+  },
   confirmDelete(bill) {
     wx.showModal({
       title: '删除', content: '删除这笔账单？',

@@ -19,7 +19,7 @@
       </view>
       <view class="card grp">
         <bill-item wx:for="{{item.items}}" wx:for-item="b" wx:key="_id"
-          bill="{{b}}" catMeta="{{catMeta}}" bind:longpress="onItemLong"></bill-item>
+          bill="{{b}}" catMeta="{{catMeta}}" bind:longpress="onItemLong" bind:delete="onItemDelete"></bill-item>
       </view>
     </block>
     <view class="empty muted" wx:if="{{groups.length===0}}">本月暂无记录，点右下角 + 记一笔</view>

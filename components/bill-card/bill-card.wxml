@@ -1,5 +1,5 @@
-<view class="mask {{visible ? 'show' : ''}}" catchtap="noop">
-  <view class="sheet">
+<view class="mask {{visible ? 'show' : ''}}" catchtap="onClose">
+  <view class="sheet" catchtap="noop">
     <view class="handle" bindtap="onClose"></view>
     <view class="amt-label">支出{{catName ? ' · ' + catName : ''}}</view>
     <view class="amt"><text class="cur">¥</text> {{amountStr || '0.00'}}</view>

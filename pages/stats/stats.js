@@ -9,7 +9,7 @@ const RING_COLORS = ['#3eb575', '#8fd3a8', '#cfe9d9', '#a8d5c0', '#e8f7ef', '#bf
 Page({
   data: {
     range: 'month',         // day|month|year
-    cursor: new Date(),
+    cursor: Date.now(),     // 时间戳(ms)，避免 Date 经 setData 序列化丢类型
     dateLabel: '',
     totalCents: 0,
     totalLabel: '0.00',
@@ -29,12 +29,12 @@ Page({
     if (this.data.range === 'day') c.setDate(c.getDate() + d);
     else if (this.data.range === 'month') c.setMonth(c.getMonth() + d);
     else c.setFullYear(c.getFullYear() + d);
-    this.setData({ cursor: c }, () => this.refresh().catch(() => {}));
+    this.setData({ cursor: c.getTime() }, () => this.refresh().catch(() => {}));
   },
   async refresh() {
     this.setData({ dateLabel: this.labelFor() });
     let res;
-    try { res = await getStats(this.data.range, this.data.cursor); }
+    try { res = await getStats(this.data.range, new Date(this.data.cursor)); }
     catch (e) { wx.showToast({ title: '加载失败', icon: 'none' }); return; }
     if (!res || !res.ok) { wx.showToast({ title: (res && res.error) || '加载失败', icon: 'none' }); return; }
     const total = res.total || 0;
@@ -65,7 +65,7 @@ Page({
     }
   },
   labelFor() {
-    const d = this.data.cursor;
+    const d = new Date(this.data.cursor);
     if (this.data.range === 'day') {
       const p = n => String(n).padStart(2, '0');
       return `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())}`;

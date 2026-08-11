@@ -8,7 +8,7 @@ BUILTIN_CATEGORIES.forEach(c => { catMeta[c.key] = { name: c.name, icon: c.icon 
 
 Page({
   data: {
-    cursor: new Date(),     // 当前查看的月份
+    cursor: Date.now(),    // 当前查看月份的时间戳(ms)；用时间戳避免 Date 经 setData 序列化丢类型
     monthLabel: '',
     monthTotal: 0,
     monthTotalLabel: '0.00',
@@ -22,7 +22,7 @@ Page({
   onLoad() { this.refresh().catch(() => {}); },
   onShow() { this.refresh().catch(() => {}); }, // 从其他页返回刷新
   async refresh() {
-    const { start, end } = getMonthRange(this.data.cursor);
+    const { start, end } = getMonthRange(new Date(this.data.cursor));
     let res;
     try { res = await getBillsRange(start, end); }
     catch (e) { console.error('[refresh] getBills 拒绝', e); wx.showToast({ title: '加载失败', icon: 'none' }); return; }
@@ -42,7 +42,7 @@ Page({
     const groups = order.map(k => map[k]);
     const monthTotal = bills.reduce((s, b) => s + b.amount, 0);
     this.setData({
-      monthLabel: formatMonthLabel(this.data.cursor),
+      monthLabel: formatMonthLabel(new Date(this.data.cursor)),
       monthTotal,
       monthTotalLabel: formatYuan(monthTotal),
       monthCount: bills.length,
@@ -50,8 +50,8 @@ Page({
       cardVisible: false
     });
   },
-  prevMonth() { this.setData({ cursor: shiftMonth(this.data.cursor, -1) }, this.refresh); },
-  nextMonth() { this.setData({ cursor: shiftMonth(this.data.cursor, 1) }, this.refresh); },
+  prevMonth() { this.setData({ cursor: shiftMonth(new Date(this.data.cursor), -1).getTime() }, () => this.refresh().catch(() => {})); },
+  nextMonth() { this.setData({ cursor: shiftMonth(new Date(this.data.cursor), 1).getTime() }, () => this.refresh().catch(() => {})); },
   openCard() { this.setData({ editBill: null, cardVisible: true }); },
   closeCard() { this.setData({ cardVisible: false }); },
   async onSave(e) {

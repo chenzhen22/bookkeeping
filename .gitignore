@@ -1,0 +1,16 @@
+# Brainstorming companion artifacts
+.superpowers/
+
+# Dependencies
+node_modules/
+
+# WeChat mini program
+miniprogram_npm/
+dist/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

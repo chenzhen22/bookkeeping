@@ -25,8 +25,8 @@ Page({
     const { start, end } = getMonthRange(this.data.cursor);
     let res;
     try { res = await getBillsRange(start, end); }
-    catch (e) { wx.showToast({ title: '加载失败', icon: 'none' }); return; }
-    if (!res || !res.ok) { wx.showToast({ title: (res && res.error) || '加载失败', icon: 'none' }); return; }
+    catch (e) { console.error('[refresh] getBills 拒绝', e); wx.showToast({ title: '加载失败', icon: 'none' }); return; }
+    if (!res || !res.ok) { console.error('[refresh] getBills 非ok', res); wx.showToast({ title: (res && res.error) || '加载失败', icon: 'none' }); return; }
     const bills = res.bills || [];
     // 分组
     const map = {};

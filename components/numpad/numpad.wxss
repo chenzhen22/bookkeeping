@@ -1,0 +1,5 @@
+.pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: #eef0f4; }
+.key { background: #fff; padding: 16px 0; text-align: center; font-size: 18px; color: #1a2b33; }
+.key:active { background: #f3f6f9; }
+.key-fn { background: #f3f6f9; color: #9aa5b1; }
+.key-done { background: #3eb575; color: #fff; font-weight: 600; grid-column: span 2; }

@@ -1,0 +1,25 @@
+<view class="mask {{visible ? 'show' : ''}}" catchtap="noop">
+  <view class="sheet">
+    <view class="handle" bindtap="onClose"></view>
+    <view class="amt-label">支出{{catName ? ' · ' + catName : ''}}</view>
+    <view class="amt"><text class="cur">¥</text> {{amountStr || '0.00'}}</view>
+
+    <scroll-view scroll-x class="cats" enable-flex>
+      <view wx:for="{{categories}}" wx:key="key"
+        class="cat {{item.key===category ? 'on' : ''}}"
+        data-key="{{item.key}}" data-name="{{item.name}}" bindtap="pickCat">
+        <view class="cat-icon">{{item.icon}}</view>
+        <view class="cat-name">{{item.name}}</view>
+      </view>
+    </scroll-view>
+
+    <view class="meta">
+      <input class="note" placeholder="📝 备注" value="{{note}}" bindinput="onNote" />
+      <picker mode="date" value="{{date}}" bindchange="onDate">
+        <view class="date">📅 {{date || '今天'}}</view>
+      </picker>
+    </view>
+
+    <numpad bind:press="onKey"></numpad>
+  </view>
+</view>

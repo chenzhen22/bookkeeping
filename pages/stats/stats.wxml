@@ -1,0 +1,44 @@
+<view class="page-bg">
+  <view class="seg">
+    <view class="seg-item {{range==='day'?'on':''}}" data-r="day" bindtap="switchRange">日</view>
+    <view class="seg-item {{range==='month'?'on':''}}" data-r="month" bindtap="switchRange">月</view>
+    <view class="seg-item {{range==='year'?'on':''}}" data-r="year" bindtap="switchRange">年</view>
+  </view>
+
+  <view class="nav">
+    <view class="nav-btn" bindtap="prev">‹</view>
+    <view class="nav-label">{{dateLabel}}</view>
+    <view class="nav-btn" bindtap="next">›</view>
+  </view>
+
+  <view class="card total-card">
+    <view class="muted">当期支出</view>
+    <view class="total">¥ {{totalLabel}}</view>
+    <view class="muted">共 {{count}} 笔</view>
+  </view>
+
+  <view class="card sec">
+    <view class="sec-title">支出分类</view>
+    <chart type="ring" ringData="{{ringData}}" total="{{totalCents}}" wx:if="{{ringData.length}}"></chart>
+    <view class="legend" wx:if="{{ringData.length}}">
+      <view class="lg-row" wx:for="{{legend}}" wx:key="name">
+        <text class="lg-dot" style="background:{{item.color}}"></text>
+        <text class="lg-name">{{item.name}}</text>
+        <text class="lg-val">¥{{item.amountLabel}} {{item.percent}}%</text>
+      </view>
+    </view>
+    <view class="muted empty" wx:else>暂无支出</view>
+  </view>
+
+  <view class="card sec">
+    <view class="sec-title">{{range==='day' ? '当日明细' : (range==='month' ? '每日趋势' : '每月趋势')}}</view>
+    <chart type="bar" barData="{{barData}}" wx:if="{{trendMode==='bar' && barData.length}}"></chart>
+    <view class="detail" wx:if="{{trendMode==='detail'}}">
+      <view class="dt-row" wx:for="{{detailList}}" wx:key="label">
+        <text>{{item.label}}</text><text>¥{{item.amountLabel}}</text>
+      </view>
+      <view class="muted empty" wx:if="{{detailList.length===0}}">当天暂无记录</view>
+    </view>
+    <view class="muted empty" wx:if="{{trendMode==='bar' && !barData.length}}">暂无数据</view>
+  </view>
+</view>

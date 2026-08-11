@@ -1,0 +1,8 @@
+{
+  "miniprogramRoot": "./",
+  "cloudfunctionRoot": "cloudfunctions/",
+  "setting": { "urlCheck": true, "es6": true, "postcss": true, "minified": true },
+  "appid": "REPLACE_WITH_YOUR_APPID",
+  "projectname": "bookkeeping",
+  "libVersion": "latest"
+}

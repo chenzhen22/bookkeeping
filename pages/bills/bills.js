@@ -1,0 +1,94 @@
+const { getBillsRange, saveBill, deleteBill } = require('../../utils/db.js');
+const { getMonthRange, shiftMonth } = require('../../utils/date.js');
+const { formatYuan, formatMonthLabel } = require('../../utils/format.js');
+const { BUILTIN_CATEGORIES } = require('../../constants/categories.js');
+
+const catMeta = {};
+BUILTIN_CATEGORIES.forEach(c => { catMeta[c.key] = { name: c.name, icon: c.icon }; });
+
+Page({
+  data: {
+    cursor: new Date(),     // 当前查看的月份
+    monthLabel: '',
+    monthTotal: 0,
+    monthTotalLabel: '0.00',
+    monthCount: 0,
+    groups: [],             // [{dateLabel, dayTotal, dayTotalLabel, items:[bill]}]
+    cardVisible: false,
+    editBill: null,
+    categories: BUILTIN_CATEGORIES,
+    catMeta
+  },
+  onLoad() { this.refresh(); },
+  onShow() { this.refresh(); }, // 从其他页返回刷新
+  async refresh() {
+    const { start, end } = getMonthRange(this.data.cursor);
+    let res;
+    try { res = await getBillsRange(start, end); }
+    catch (e) { wx.showToast({ title: '加载失败', icon: 'none' }); return; }
+    if (!res.ok) { wx.showToast({ title: res.error || '加载失败', icon: 'none' }); return; }
+    const bills = res.bills || [];
+    // 分组
+    const map = {};
+    const order = [];
+    bills.forEach(b => {
+      const d = new Date(b.date);
+      const key = `${d.getMonth() + 1}月${d.getDate()}日`;
+      if (!map[key]) { map[key] = { dateLabel: key, dayTotal: 0, dayTotalLabel: '0.00', items: [] }; order.push(key); }
+      map[key].dayTotal += b.amount;
+      map[key].dayTotalLabel = formatYuan(map[key].dayTotal);
+      map[key].items.push(b);
+    });
+    const groups = order.map(k => map[k]);
+    const monthTotal = bills.reduce((s, b) => s + b.amount, 0);
+    this.setData({
+      monthLabel: formatMonthLabel(this.data.cursor),
+      monthTotal,
+      monthTotalLabel: formatYuan(monthTotal),
+      monthCount: bills.length,
+      groups,
+      cardVisible: false
+    });
+  },
+  prevMonth() { this.setData({ cursor: shiftMonth(this.data.cursor, -1) }, this.refresh); },
+  nextMonth() { this.setData({ cursor: shiftMonth(this.data.cursor, 1) }, this.refresh); },
+  openCard() { this.setData({ editBill: null, cardVisible: true }); },
+  closeCard() { this.setData({ cardVisible: false }); },
+  async onSave(e) {
+    const p = e.detail;
+    try {
+      const r = await saveBill(p);
+      if (!r.ok) { wx.showToast({ title: r.error || '保存失败', icon: 'none' }); return; }
+      if (p.again) {
+        wx.showToast({ title: '已记一笔', icon: 'none' });
+        this.refresh();
+      } else {
+        this.setData({ cardVisible: false });
+        this.refresh();
+      }
+    } catch (err) { wx.showToast({ title: '保存失败', icon: 'none' }); }
+  },
+  onItemLong(e) {
+    const bill = e.detail.bill;
+    wx.showActionSheet({
+      itemList: ['编辑', '删除'],
+      success: r => {
+        if (r.tapIndex === 0) { this.setData({ editBill: bill, cardVisible: true }); }
+        else if (r.tapIndex === 1) { this.confirmDelete(bill); }
+      }
+    });
+  },
+  confirmDelete(bill) {
+    wx.showModal({
+      title: '删除', content: '删除这笔账单？',
+      success: async m => {
+        if (!m.confirm) return;
+        try {
+          const r = await deleteBill(bill._id);
+          if (r.ok) this.refresh();
+          else wx.showToast({ title: '删除失败', icon: 'none' });
+        } catch (e) { wx.showToast({ title: '删除失败', icon: 'none' }); }
+      }
+    });
+  }
+});

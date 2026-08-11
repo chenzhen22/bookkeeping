@@ -1,0 +1,8 @@
+<view class="row" bindtap="onTap" bindlongpress="onLong">
+  <view class="icon">{{catMeta[bill.category].icon || '📝'}}</view>
+  <view class="mid">
+    <view class="title">{{bill.note || catMeta[bill.category].name}}</view>
+    <view class="sub">{{catMeta[bill.category].name}}</view>
+  </view>
+  <view class="amt">{{displayAmount}}</view>
+</view>

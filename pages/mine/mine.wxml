@@ -1,0 +1,23 @@
+<view class="page-bg">
+  <view class="card profile">
+    <button class="avatar-btn" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
+      <image class="avatar" src="{{user.avatarUrl || ''}}" mode="aspectFill"></image>
+    </button>
+    <input class="nick" type="nickname" placeholder="点击设置昵称" value="{{user.nickName}}" bindblur="onNickname"></input>
+  </view>
+
+  <view class="card sec">
+    <view class="sec-title">分类管理</view>
+    <view class="cat-row" wx:for="{{categories}}" wx:key="_id">
+      <text class="cat-ico">{{item.icon}}</text>
+      <text class="cat-nm">{{item.name}}</text>
+      <text class="cat-tag" wx:if="{{item.isBuiltin}}">内置</text>
+    </view>
+    <view class="muted empty" wx:if="{{categories.length===0}}">暂无分类</view>
+  </view>
+
+  <view class="card sec">
+    <view class="set-row" bindtap="clearCache">清除缓存</view>
+    <view class="set-row">关于</view>
+  </view>
+</view>

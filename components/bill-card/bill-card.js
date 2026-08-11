@@ -13,6 +13,19 @@ Component({
     catName: ''
   },
   observers: {
+    'visible': function (v) {
+      // 打开时若非编辑模式，重置为干净状态（避免上次编辑残留）
+      if (v && !(this.data.editBill && this.data.editBill._id)) {
+        const first = this.data.categories[0] || {};
+        this.setData({
+          amountStr: '',
+          note: '',
+          date: this.toInput(new Date()),
+          category: first.key || '',
+          catName: first.name || ''
+        });
+      }
+    },
     'editBill': function (b) {
       if (b && b._id) {
         const cat = (this.data.categories.find(c => c.key === b.category) || {});

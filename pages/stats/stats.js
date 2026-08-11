@@ -20,8 +20,8 @@ Page({
     barData: [],
     detailList: []          // day 视图明细
   },
-  onLoad() { this.refresh(); },
-  switchRange(e) { this.setData({ range: e.currentTarget.dataset.r }, this.refresh); },
+  onLoad() { this.refresh().catch(() => {}); },
+  switchRange(e) { this.setData({ range: e.currentTarget.dataset.r }, () => this.refresh().catch(() => {})); },
   prev() { this.shift(-1); },
   next() { this.shift(1); },
   shift(d) {
@@ -29,14 +29,14 @@ Page({
     if (this.data.range === 'day') c.setDate(c.getDate() + d);
     else if (this.data.range === 'month') c.setMonth(c.getMonth() + d);
     else c.setFullYear(c.getFullYear() + d);
-    this.setData({ cursor: c }, this.refresh);
+    this.setData({ cursor: c }, () => this.refresh().catch(() => {}));
   },
   async refresh() {
     this.setData({ dateLabel: this.labelFor() });
     let res;
     try { res = await getStats(this.data.range, this.data.cursor); }
     catch (e) { wx.showToast({ title: '加载失败', icon: 'none' }); return; }
-    if (!res.ok) { wx.showToast({ title: res.error || '加载失败', icon: 'none' }); return; }
+    if (!res || !res.ok) { wx.showToast({ title: (res && res.error) || '加载失败', icon: 'none' }); return; }
     const total = res.total || 0;
     const ringData = (res.byCategory || []).map((c, i) => ({
       category: c.category,

@@ -19,14 +19,14 @@ Page({
     categories: BUILTIN_CATEGORIES,
     catMeta
   },
-  onLoad() { this.refresh(); },
-  onShow() { this.refresh(); }, // 从其他页返回刷新
+  onLoad() { this.refresh().catch(() => {}); },
+  onShow() { this.refresh().catch(() => {}); }, // 从其他页返回刷新
   async refresh() {
     const { start, end } = getMonthRange(this.data.cursor);
     let res;
     try { res = await getBillsRange(start, end); }
     catch (e) { wx.showToast({ title: '加载失败', icon: 'none' }); return; }
-    if (!res.ok) { wx.showToast({ title: res.error || '加载失败', icon: 'none' }); return; }
+    if (!res || !res.ok) { wx.showToast({ title: (res && res.error) || '加载失败', icon: 'none' }); return; }
     const bills = res.bills || [];
     // 分组
     const map = {};

@@ -1,0 +1,1 @@
+{ "component": true, "usingComponents": { "numpad": "../numpad/numpad" } }

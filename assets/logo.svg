@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3eb575"/>
+      <stop offset="1" stop-color="#2fa066"/>
+    </linearGradient>
+  </defs>
+  <!-- 圆角方底 -->
+  <rect width="240" height="240" rx="52" fill="url(#bg)"/>
+  <!-- 薄荷叶（白色） -->
+  <path d="M120 48 C150 66 168 102 150 150 C140 168 128 170 120 158 C112 170 100 168 90 150 C72 102 90 66 120 48 Z" fill="#ffffff"/>
+  <!-- 叶脉 -->
+  <path d="M120 64 L120 150" stroke="#cfe9d9" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <!-- 叶中 ¥ -->
+  <text x="120" y="132" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, Helvetica, sans-serif" font-size="58" font-weight="700" fill="#2fa066">¥</text>
+</svg>

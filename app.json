@@ -2,7 +2,7 @@
   "pages": ["pages/bills/bills", "pages/stats/stats", "pages/mine/mine"],
   "window": {
     "navigationBarBackgroundColor": "#3eb575",
-    "navigationBarTitleText": "记账",
+    "navigationBarTitleText": "薄荷账",
     "navigationBarTextStyle": "white",
     "backgroundColor": "#f3f6f9"
   },

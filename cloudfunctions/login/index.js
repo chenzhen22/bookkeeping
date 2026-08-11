@@ -14,6 +14,9 @@ const BUILTIN_CATEGORIES = [
 
 exports.main = async (event, context) => {
   const { OPENID } = cloud.getWXContext();
+  if (!OPENID) {
+    return { ok: false, error: '无用户上下文（请在小程序中调用，而非云测试控制台）' };
+  }
   const userQ = await db.collection('users').where({ _openid: OPENID }).get();
   let user = userQ.data[0] || null;
   if (!user) {

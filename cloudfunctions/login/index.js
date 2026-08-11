@@ -26,5 +26,15 @@ exports.main = async (event, context) => {
       await db.collection('categories').add({ data: { ...c, _openid: OPENID } });
     }
   }
+  // patch 更新（来自 mine 页头像/昵称）
+  if (event && event.patch && typeof event.patch === 'object') {
+    const patch = {};
+    if (typeof event.patch.nickName === 'string') patch.nickName = event.patch.nickName;
+    if (typeof event.patch.avatarUrl === 'string') patch.avatarUrl = event.patch.avatarUrl;
+    if (Object.keys(patch).length) {
+      await db.collection('users').doc(user._id).update({ data: patch });
+      user = { ...user, ...patch };
+    }
+  }
   return { openid: OPENID, user };
 };

@@ -7,5 +7,13 @@ App({
     }
     wx.cloud.init({ env: 'REPLACE_WITH_YOUR_ENV_ID', traceUser: true });
     this.globalData.cloudInited = true;
+    // 登录拿用户（openid + 昵称/头像）
+    wx.cloud.callFunction({
+      name: 'login',
+      success: res => {
+        if (res.result && res.result.user) this.globalData.userInfo = res.result.user;
+      },
+      fail: () => console.warn('login 失败')
+    });
   }
 });

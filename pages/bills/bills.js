@@ -61,10 +61,10 @@ Page({
       if (!r.ok) { wx.showToast({ title: r.error || '保存失败', icon: 'none' }); return; }
       if (p.again) {
         wx.showToast({ title: '已记一笔', icon: 'none' });
-        this.refresh();
+        this.refresh().catch(() => {});
       } else {
         this.setData({ cardVisible: false });
-        this.refresh();
+        this.refresh().catch(() => {});
       }
     } catch (err) { wx.showToast({ title: '保存失败', icon: 'none' }); }
   },
@@ -85,7 +85,7 @@ Page({
         if (!m.confirm) return;
         try {
           const r = await deleteBill(bill._id);
-          if (r.ok) this.refresh();
+          if (r.ok) this.refresh().catch(() => {});
           else wx.showToast({ title: '删除失败', icon: 'none' });
         } catch (e) { wx.showToast({ title: '删除失败', icon: 'none' }); }
       }

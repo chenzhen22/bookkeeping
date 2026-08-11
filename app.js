@@ -1,6 +1,17 @@
 App({
   globalData: { userInfo: null, cloudInited: false },
   onLaunch() {
+    // 捕获未处理的 Promise 拒绝，把真实原因打到控制台
+    if (wx.onUnhandledRejection) {
+      wx.onUnhandledRejection((res) => {
+        const reason = res && res.reason;
+        const msg = reason && (reason.message || JSON.stringify(reason));
+        console.error('未处理Promise拒绝:', msg, reason);
+      });
+    }
+    if (wx.onError) {
+      wx.onError((err) => console.error('运行时错误:', err));
+    }
     if (!wx.cloud) {
       console.error('请使用 2.2.3 或以上的基础库以使用云能力');
       return;

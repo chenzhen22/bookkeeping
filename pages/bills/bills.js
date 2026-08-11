@@ -56,9 +56,11 @@ Page({
   closeCard() { this.setData({ cardVisible: false }); },
   async onSave(e) {
     const p = e.detail;
+    console.log('[bills] onSave', p);
     try {
       const r = await saveBill(p);
-      if (!r.ok) { wx.showToast({ title: r.error || '保存失败', icon: 'none' }); return; }
+      console.log('[bills] saveBill result', r);
+      if (!r || !r.ok) { wx.showToast({ title: (r && r.error) || '保存失败', icon: 'none' }); return; }
       if (p.again) {
         wx.showToast({ title: '已记一笔', icon: 'none' });
         this.refresh().catch(() => {});

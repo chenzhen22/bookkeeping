@@ -57,6 +57,7 @@ Component({
     onDate(e) { this.setData({ date: e.detail.value }); },
     onKey(e) {
       const { key } = e.detail;
+      console.log('[bill-card] onKey', key, 'amountStr=', this.data.amountStr);
       let s = this.data.amountStr;
       if (key === 'back') {
         s = s.slice(0, -1);
@@ -85,6 +86,7 @@ Component({
     },
     commit(again) {
       const cents = parseToCents(this.data.amountStr);
+      console.log('[bill-card] commit', { cents, category: this.data.category, again, date: this.data.date });
       if (cents <= 0) {
         wx.showToast({ title: '请输入金额', icon: 'none' });
         return;

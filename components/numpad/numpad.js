@@ -10,6 +10,7 @@ Component({
   methods: {
     onTap(e) {
       const k = e.currentTarget.dataset.k;
+      console.log('[numpad] press', k);
       this.triggerEvent('press', { key: k });
     }
   }

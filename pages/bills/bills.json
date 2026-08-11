@@ -1,1 +1,1 @@
-{ "usingComponents": [] }
+{ "usingComponents": { "bill-item": "/components/bill-item/bill-item", "bill-card": "/components/bill-card/bill-card" } }

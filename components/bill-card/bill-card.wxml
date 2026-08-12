@@ -1,6 +1,11 @@
 <view class="mask {{visible ? 'show' : ''}}" catchtap="onClose">
   <view class="sheet" catchtap="noop">
-    <view class="handle" bindtap="onClose"></view>
+    <view class="top">
+      <picker mode="date" value="{{date}}" bindchange="onDate">
+        <view class="date-pill">📅 {{dateLabel}}</view>
+      </picker>
+      <view class="close" bindtap="onClose">✕</view>
+    </view>
     <view class="amt-label">支出{{catName ? ' · ' + catName : ''}}</view>
     <view class="amt"><text class="cur">¥</text> {{amountStr || '0.00'}}</view>
 
@@ -15,9 +20,6 @@
 
     <view class="meta">
       <input class="note" placeholder="📝 备注" value="{{note}}" bindinput="onNote" />
-      <picker mode="date" value="{{date}}" bindchange="onDate">
-        <view class="date">📅 {{date || '今天'}}</view>
-      </picker>
     </view>
 
     <numpad bind:press="onKey"></numpad>

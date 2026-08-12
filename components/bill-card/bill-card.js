@@ -1,4 +1,7 @@
 const { parseToCents, formatYuan } = require('../../utils/format.js');
+
+const WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
 Component({
   properties: {
     visible: { type: Boolean, value: false },
@@ -11,6 +14,7 @@ Component({
     category: '',       // 选中分类 key
     note: '',
     date: '',           // yyyy-mm-dd
+    dateLabel: '',      // 友好显示，如「今天 8月12日 周三」
     catName: ''
   },
   observers: {
@@ -18,11 +22,13 @@ Component({
       // 打开时若非编辑模式，重置为干净状态（避免上次编辑残留）
       if (v && !(this.data.editBill && this.data.editBill._id)) {
         const first = this.data.categories[0] || {};
+        const today = this.toInput(new Date());
         this.setData({
           amountStr: '',
           amountPristine: false,
           note: '',
-          date: this.toInput(new Date()),
+          date: today,
+          dateLabel: this.fmtDateLabel(today),
           category: first.key || '',
           catName: first.name || ''
         });
@@ -31,12 +37,14 @@ Component({
     'editBill': function (b) {
       if (b && b._id) {
         const cat = (this.data.categories.find(c => c.key === b.category) || {});
+        const d = this.toInput(new Date(b.date));
         this.setData({
           amountStr: formatYuan(b.amount),
           amountPristine: true,   // 旧金额已显示，首次按键=替换而非追加
           category: b.category,
           note: b.note || '',
-          date: this.toInput(new Date(b.date)),
+          date: d,
+          dateLabel: this.fmtDateLabel(d),
           catName: cat.name || ''
         });
       }
@@ -52,12 +60,24 @@ Component({
       const p = n => String(n).padStart(2, '0');
       return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
     },
+    fmtDateLabel(ymd) {
+      if (!ymd) return '今天';
+      const d = new Date(ymd + 'T00:00:00');
+      const now = new Date();
+      const same = d.getFullYear() === now.getFullYear()
+        && d.getMonth() === now.getMonth()
+        && d.getDate() === now.getDate();
+      return (same ? '今天 ' : '') + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + WEEK[d.getDay()];
+    },
     pickCat(e) {
       const { key, name } = e.currentTarget.dataset;
       this.setData({ category: key, catName: name });
     },
     onNote(e) { this.setData({ note: e.detail.value }); },
-    onDate(e) { this.setData({ date: e.detail.value }); },
+    onDate(e) {
+      const v = e.detail.value;
+      this.setData({ date: v, dateLabel: this.fmtDateLabel(v) });
+    },
     onKey(e) {
       const { key } = e.detail;
       let s = this.data.amountStr;
@@ -92,7 +112,6 @@ Component({
     },
     commit(again) {
       const cents = parseToCents(this.data.amountStr);
-      console.log('[bill-card] commit', { cents, category: this.data.category, again, date: this.data.date });
       if (cents <= 0) {
         wx.showToast({ title: '请输入金额', icon: 'none' });
         return;

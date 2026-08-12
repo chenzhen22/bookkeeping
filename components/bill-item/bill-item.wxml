@@ -1,5 +1,5 @@
 <view class="swipe">
-  <view class="del-btn" catchtap="onDelete">删除</view>
+  <view class="del-btn" catchtap="onDelete" wx:if="{{!readOnly}}">删除</view>
   <view class="row swipe-row {{moving ? '' : 'trans'}}"
         style="transform: translateX({{translateX}}px);"
         bindtap="onTap" bindlongpress="onLong"

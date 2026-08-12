@@ -339,29 +339,6 @@ exports.main = async (event) => {
   if (!_id) return { ok: false, error: '缺少 _id' };
   let doc;
   try { doc = (await db.collection('follows').doc(_id).get()).data; }
-  catch (e) { { ok: false, error: '记录不存在' }; }  // 见下注释
-  if (!doc) return { ok: false, error: '记录不存在' };
-  if (doc.targetOpenid !== OPENID) return { ok: false, error: '无权操作' };
-  if (doc.status !== 'pending') return { ok: false, error: '非待处理' };
-  await db.collection('follows').doc(_id).update({ data: { status: 'rejected' } });
-  return { ok: true };
-};
-```
-
-> 注：上面 catch 块单写一行 `{ ok:false, error:'记录不存在' };` 是笔误——应改为 `return { ok:false, error:'记录不存在' };`。实现时写正确版本：
-
-```js
-// cloudfunctions/rejectFollow/index.js（正确版）
-const cloud = require('wx-server-sdk');
-cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
-const db = cloud.database();
-
-exports.main = async (event) => {
-  const { OPENID } = cloud.getWXContext();
-  const { _id } = event || {};
-  if (!_id) return { ok: false, error: '缺少 _id' };
-  let doc;
-  try { doc = (await db.collection('follows').doc(_id).get()).data; }
   catch (e) { return { ok: false, error: '记录不存在' }; }
   if (!doc) return { ok: false, error: '记录不存在' };
   if (doc.targetOpenid !== OPENID) return { ok: false, error: '无权操作' };
@@ -1361,6 +1338,6 @@ git commit -m "docs: README 补关注功能与手测脚本"
 ## Self-Review（写完自检，已修正）
 
 - **Spec coverage**：分享(T2,T13)、扫码请求(T3,T13)、审批(T4,T13)、关注列表/切换/改昵称/取消(T5,T6,T13)、只读查看(T7,T10,T11,T12)、标题切换(T9–T12) 均有对应任务。✓
-- **Placeholder**：无 TBD/TODO；Task 4 rejectFollow 的笔误已在同任务给出正确版。✓
+- **Placeholder**：无 TBD/TODO。✓
 - **Type consistency**：`viewer` 形状 `{ openid, nickName }` 在 app/bills/stats/mine 一致；`parseFollowPayload`/`buildFollowPayload` 命名一致；云函数 `_id` 入参一致。✓
 - **已修正**：Task 4 内联标注了 rejectFollow catch 块笔误并给出正确版本，实现时用正确版。

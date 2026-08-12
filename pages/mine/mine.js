@@ -142,7 +142,17 @@ Page({
     });
   },
 
-  onNickname(e) { this.updateUser({ nickName: e.detail.value }); },
+  onNickInput(e) {
+    const v = e.detail.value;
+    this._nickDirty = v !== (app.globalData.userInfo && app.globalData.userInfo.nickName);
+    this.setData({ 'user.nickName': v });
+  },
+  onNickBlur() {
+    if (this._nickDirty) {
+      this._nickDirty = false;
+      this.updateUser({ nickName: this.data.user.nickName });
+    }
+  },
 
   async updateUser(patch) {
     try {

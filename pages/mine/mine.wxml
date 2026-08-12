@@ -3,7 +3,7 @@
     <button class="avatar-btn" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
       <image class="avatar" src="{{user.avatarUrl || ''}}" mode="aspectFill"></image>
     </button>
-    <input class="nick" type="nickname" placeholder="点击设置薄荷账昵称" value="{{user.nickName}}" bindblur="onNickname"></input>
+    <input class="nick" type="nickname" placeholder="点击设置薄荷账昵称" value="{{user.nickName}}" bindinput="onNickInput" bindblur="onNickBlur"></input>
   </view>
 
   <view class="card sec">

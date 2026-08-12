@@ -11,6 +11,8 @@ exports.main = async (event) => {
     .where({ followerOpenid: OPENID, targetOpenid }).get();
   const decision = decideRequest(q.data, OPENID, targetOpenid);
   if (!decision.insert) return { ok: false, error: decision.reason };
+  // 快照请求者微信昵称/头像，供被关注方显示
+  const u = (await db.collection('users').where({ _openid: OPENID }).get()).data[0] || {};
   await db.collection('follows').add({
     data: {
       followerOpenid: OPENID,
@@ -18,6 +20,8 @@ exports.main = async (event) => {
       alias: '',
       targetNickName: '',
       targetAvatar: '',
+      followerNickName: u.nickName || '',
+      followerAvatar: u.avatarUrl || '',
       status: 'pending',
       createdAt: db.serverDate(),
     },

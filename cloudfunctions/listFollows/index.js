@@ -15,11 +15,11 @@ exports.main = async () => {
     .where({ followerOpenid: OPENID, status: 'accepted' })
     .orderBy('createdAt', 'desc').get()).data;
 
-  // 补请求者昵称/头像
-  const ids = [...new Set(incoming.map(d => d.followerOpenid))];
+  // 入站请求优先用快照，旧记录无快照则回退查 users
+  const missIds = [...new Set(incoming.filter(d => !d.followerNickName).map(d => d.followerOpenid))];
   const userMap = {};
-  if (ids.length) {
-    const us = (await db.collection('users').where({ _openid: _.in(ids) }).get()).data;
+  if (missIds.length) {
+    const us = (await db.collection('users').where({ _openid: _.in(missIds) }).get()).data;
     us.forEach(u => { userMap[u._openid] = u; });
   }
   return {
@@ -27,8 +27,8 @@ exports.main = async () => {
     incoming: incoming.map(d => ({
       _id: d._id, followerOpenid: d.followerOpenid, createdAt: d.createdAt,
       fromUser: {
-        nickName: (userMap[d.followerOpenid] || {}).nickName || '薄荷账用户',
-        avatarUrl: (userMap[d.followerOpenid] || {}).avatarUrl || '',
+        nickName: d.followerNickName || (userMap[d.followerOpenid] || {}).nickName || '薄荷账用户',
+        avatarUrl: d.followerAvatar || (userMap[d.followerOpenid] || {}).avatarUrl || '',
       },
     })),
     following,

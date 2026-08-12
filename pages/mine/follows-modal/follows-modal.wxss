@@ -5,6 +5,7 @@
 .me-row { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid #f5f7f9; }
 .me-ico { margin-right: 10px; } .me-nm { font-size: 14px; font-weight: 600; }
 .sec-title { font-size: 13px; color: #9aa5b1; margin: 14px 0 6px; }
+.hint { font-size: 11px; color: #c0c8cf; margin-left: 6px; }
 .req-row, .fol-row { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid #f5f7f9; }
 .av { width: 32px; height: 32px; border-radius: 50%; margin-right: 10px; background: #eef2f5; }
 .av-ph { width: 32px; line-height: 32px; text-align: center; margin-right: 10px; font-size: 18px; }

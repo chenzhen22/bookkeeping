@@ -1,0 +1,12 @@
+<view class="swipe">
+  <view class="acts">
+    <view class="act edit" catchtap="onEdit">编辑</view>
+    <view class="act del" catchtap="onUnfollow">取消</view>
+  </view>
+  <view class="row {{moving ? '' : 'trans'}}" style="transform: translateX({{translateX}}px);"
+    bindtap="onTap" bindtouchstart="onTouchStart" bindtouchmove="onTouchMove" bindtouchend="onTouchEnd">
+    <image class="av" src="{{item.targetAvatar}}" wx:if="{{item.targetAvatar}}"></image>
+    <text class="av-ph" wx:else>🌿</text>
+    <text class="nm">{{item.alias || item.targetNickName || '薄荷账用户'}}</text>
+  </view>
+</view>

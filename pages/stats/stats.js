@@ -27,7 +27,6 @@ Page({
   applyViewer() {
     const v = app.globalData.viewer || null;
     this.setData({ viewer: v });
-    wx.setNavigationBarTitle({ title: v ? ('薄荷账（' + v.nickName + '）') : '薄荷账（我）' });
   },
   backToMe() {
     app.globalData.viewer = null;

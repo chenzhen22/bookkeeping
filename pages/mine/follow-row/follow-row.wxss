@@ -1,0 +1,10 @@
+.swipe { position: relative; overflow: hidden; border-bottom: 1px solid #f5f7f9; }
+.acts { position: absolute; right: 0; top: 0; bottom: 0; display: flex; }
+.act { width: 75px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #fff; }
+.act.edit { background: #3eb575; }
+.act.del { background: #f0506e; }
+.row { display: flex; align-items: center; padding: 10px 12px; background: #fff; position: relative; }
+.row.trans { transition: transform .18s ease; }
+.av { width: 32px; height: 32px; border-radius: 50%; margin-right: 10px; background: #eef2f5; }
+.av-ph { width: 32px; line-height: 32px; text-align: center; margin-right: 10px; font-size: 18px; }
+.nm { flex: 1; font-size: 14px; }

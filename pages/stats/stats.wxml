@@ -1,6 +1,4 @@
 <view class="page-bg">
-  <view class="switch-me" wx:if="{{viewer}}" bindtap="backToMe">‹ 切回我</view>
-
   <view class="seg">
     <view class="seg-item {{range==='day'?'on':''}}" data-r="day" bindtap="switchRange">日</view>
     <view class="seg-item {{range==='month'?'on':''}}" data-r="month" bindtap="switchRange">月</view>
@@ -42,5 +40,10 @@
       <view class="muted empty" wx:if="{{detailList.length===0}}">当天暂无记录</view>
     </view>
     <view class="muted empty" wx:if="{{trendMode==='bar' && !barData.length}}">暂无数据</view>
+  </view>
+
+  <view class="viewer-bar" wx:if="{{viewer}}">
+    <text class="vb-name">「{{viewer.nickName}}」的账单</text>
+    <text class="vb-back" catchtap="backToMe">切回我 ›</text>
   </view>
 </view>

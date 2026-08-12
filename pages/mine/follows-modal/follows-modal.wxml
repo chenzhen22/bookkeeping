@@ -15,13 +15,9 @@
       <text class="btn ghost" data-id="{{item._id}}" catchtap="onReject">拒绝</text>
     </view>
 
-    <view class="sec-title">我的关注</view>
-    <view class="fol-row" wx:for="{{following}}" wx:key="_id" data-id="{{item._id}}" bindtap="onPick" bindlongpress="onAlias">
-      <image class="av" src="{{item.targetAvatar}}" wx:if="{{item.targetAvatar}}"></image>
-      <text class="av-ph" wx:else>🌿</text>
-      <text class="nm">{{item.alias || item.targetNickName || '薄荷账用户'}}</text>
-      <text class="btn ghost sm" data-id="{{item._id}}" catchtap="onUnfollow">取消</text>
-    </view>
+    <view class="sec-title">我的关注<text class="hint">左滑编辑或取消</text></view>
+    <follow-row wx:for="{{following}}" wx:key="_id" item="{{item}}"
+      bind:pick="onPick" bind:edit="onAlias" bind:unfollow="onUnfollow"></follow-row>
     <view class="muted empty" wx:if="{{!following.length}}">还没有关注的账单</view>
   </view>
 </view>

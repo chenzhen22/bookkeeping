@@ -30,3 +30,14 @@ test('已 accepted 不重复插入', () => {
 test('rejected 记录可重新插入', () => {
   assert.strictEqual(decideRequest([{ status: 'rejected' }], 'oA', 'oB').insert, true);
 });
+
+test('对方未开启被关注不插入', () => {
+  const r = decideRequest([], 'oA', 'oB', false);
+  assert.strictEqual(r.insert, false);
+  assert.match(r.reason, /未开启/);
+});
+
+test('对方开启被关注可插入', () => {
+  assert.strictEqual(decideRequest([], 'oA', 'oB', true).insert, true);
+  assert.strictEqual(decideRequest([], 'oA', 'oB').insert, true);
+});

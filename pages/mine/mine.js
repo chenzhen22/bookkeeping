@@ -207,5 +207,14 @@ Page({
 
   clearCache() {
     wx.clearStorage({ success: () => wx.showToast({ title: '已清除', icon: 'success' }) });
+  },
+
+  onAbout() {
+    wx.showModal({
+      title: '薄荷账',
+      content: '每日记账，轻量好用。\n只记支出，专注省下每一笔。\n\n数据隔离，安全私密。',
+      showCancel: false,
+      confirmText: '知道了'
+    });
   }
 });

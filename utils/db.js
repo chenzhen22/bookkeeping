@@ -32,8 +32,9 @@ const approveFollow = (_id) => callCloud('approveFollow', { _id });
 const rejectFollow = (_id) => callCloud('rejectFollow', { _id });
 const setAlias = (_id, alias) => callCloud('setAlias', { _id, alias });
 const unfollow = (_id) => callCloud('unfollow', { _id });
+const setAllowFollow = (allow) => callCloud('setAllowFollow', { allow });
 
 module.exports = {
   callCloud, getBillsRange, getStats, saveBill, deleteBill,
-  shareQr, requestFollow, listFollows, approveFollow, rejectFollow, setAlias, unfollow,
+  shareQr, requestFollow, listFollows, approveFollow, rejectFollow, setAlias, unfollow, setAllowFollow,
 };

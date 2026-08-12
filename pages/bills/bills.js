@@ -2,6 +2,7 @@ const { getBillsRange, saveBill, deleteBill } = require('../../utils/db.js');
 const { getMonthRange, shiftMonth } = require('../../utils/date.js');
 const { formatYuan, formatMonthLabel } = require('../../utils/format.js');
 const { BUILTIN_CATEGORIES } = require('../../constants/categories.js');
+const app = getApp();
 
 const catMeta = {};
 BUILTIN_CATEGORIES.forEach(c => { catMeta[c.key] = { name: c.name, icon: c.icon }; });
@@ -17,16 +18,31 @@ Page({
     cardVisible: false,
     editBill: null,
     categories: BUILTIN_CATEGORIES,
-    catMeta
+    catMeta,
+    viewer: null           // null=看自己；{openid,nickName}=看被关注者
   },
-  onLoad() { this.refresh().catch(() => {}); },
-  onShow() { this.refresh().catch(() => {}); }, // 从其他页返回刷新
+  onLoad() { this.applyViewer(); this.refresh().catch(() => {}); },
+  onShow() {
+    this.applyViewer();
+    this.refresh().catch(() => {});
+  },
+  applyViewer() {
+    const v = app.globalData.viewer || null;
+    this.setData({ viewer: v });
+    wx.setNavigationBarTitle({ title: v ? ('薄荷账（' + v.nickName + '）') : '薄荷账（我）' });
+  },
+  backToMe() {
+    app.globalData.viewer = null;
+    this.applyViewer();
+    this.refresh().catch(() => {});
+  },
   async refresh() {
+    const v = this.data.viewer;
     const { start, end } = getMonthRange(new Date(this.data.cursor));
     let res;
-    try { res = await getBillsRange(start, end); }
+    try { res = await getBillsRange(start, end, v && v.openid); }
     catch (e) { console.error('[refresh] getBills 拒绝', e); wx.showToast({ title: '加载失败', icon: 'none' }); return; }
-    if (!res || !res.ok) { console.error('[refresh] getBills 非ok', res); wx.showToast({ title: (res && res.error) || '加载失败', icon: 'none' }); return; }
+    if (!res || !res.ok) { console.error('[refresh] getBills 非ok', res); wx.showToast({ title: (res && res.error) || '加载失败', icon: 'none' }); this.setData({ groups: [], monthTotal: 0, monthTotalLabel: '0.00', monthCount: 0 }); return; }
     const bills = res.bills || [];
     // 分组
     const map = {};

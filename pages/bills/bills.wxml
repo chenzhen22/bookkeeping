@@ -1,6 +1,8 @@
 <view class="page-bg">
+  <view class="switch-me" wx:if="{{viewer}}" bindtap="backToMe">‹ 切回我</view>
+
   <view class="hero">
-    <view class="hero-sub">{{monthLabel}} · 支出</view>
+    <view class="hero-sub">{{monthLabel}} · 支出{{viewer ? ' · ' + viewer.nickName : ''}}</view>
     <view class="hero-amt">¥ {{monthTotalLabel}}</view>
     <view class="hero-foot">共 {{monthCount}} 笔</view>
   </view>
@@ -19,13 +21,14 @@
       </view>
       <view class="card grp">
         <bill-item wx:for="{{item.items}}" wx:for-item="b" wx:key="_id"
-          bill="{{b}}" catMeta="{{catMeta}}" bind:longpress="onItemLong" bind:delete="onItemDelete"></bill-item>
+          bill="{{b}}" catMeta="{{catMeta}}" readOnly="{{!!viewer}}"
+          bind:longpress="onItemLong" bind:delete="onItemDelete"></bill-item>
       </view>
     </block>
-    <view class="empty muted" wx:if="{{groups.length===0}}">本月暂无记录，点右下角 + 记一笔</view>
+    <view class="empty muted" wx:if="{{groups.length===0}}">{{viewer ? '对方本月暂无记录' : '本月暂无记录，点右下角 + 记一笔'}}</view>
   </view>
 
-  <view class="fab" bindtap="openCard">＋</view>
+  <view class="fab" bindtap="openCard" wx:if="{{!viewer}}">＋</view>
   <bill-card visible="{{cardVisible}}" categories="{{categories}}"
     editBill="{{editBill}}" bind:save="onSave" bind:close="closeCard"></bill-card>
 </view>

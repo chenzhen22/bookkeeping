@@ -12,14 +12,24 @@ function callCloud(name, data = {}) {
   });
 }
 
-const getBillsRange = (start, end) =>
-  callCloud('getBills', { start: start.toISOString(), end: end.toISOString() });
+const getBillsRange = (start, end, targetOpenid) =>
+  callCloud('getBills', { start: start.toISOString(), end: end.toISOString(), targetOpenid: targetOpenid || '' });
 
-const getStats = (range, date) =>
-  callCloud('getStats', { range, date: new Date(date).toISOString() });
+const getStats = (range, date, targetOpenid) =>
+  callCloud('getStats', { range, date: new Date(date).toISOString(), targetOpenid: targetOpenid || '' });
 
 const saveBill = (payload) => callCloud('saveBill', payload);
-
 const deleteBill = (_id) => callCloud('deleteBill', { _id });
 
-module.exports = { callCloud, getBillsRange, getStats, saveBill, deleteBill };
+const shareQr = () => callCloud('shareQr');
+const requestFollow = (targetOpenid) => callCloud('requestFollow', { targetOpenid });
+const listFollows = () => callCloud('listFollows');
+const approveFollow = (_id) => callCloud('approveFollow', { _id });
+const rejectFollow = (_id) => callCloud('rejectFollow', { _id });
+const setAlias = (_id, alias) => callCloud('setAlias', { _id, alias });
+const unfollow = (_id) => callCloud('unfollow', { _id });
+
+module.exports = {
+  callCloud, getBillsRange, getStats, saveBill, deleteBill,
+  shareQr, requestFollow, listFollows, approveFollow, rejectFollow, setAlias, unfollow,
+};

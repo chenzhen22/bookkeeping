@@ -1,5 +1,5 @@
 App({
-  globalData: { userInfo: null, cloudInited: false },
+  globalData: { userInfo: null, cloudInited: false, viewer: null },
   onLaunch() {
     // 捕获未处理的 Promise 拒绝，把真实原因打到控制台
     if (wx.onUnhandledRejection) {

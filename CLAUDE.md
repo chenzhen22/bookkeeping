@@ -35,7 +35,11 @@ There is no build/lint step. The mini program is opened directly in **微信开�
 
 **Cursor pattern**: pages keep the current view date as a **millisecond timestamp** in `data.cursor` (not a `Date`) — `Date` objects lose type through `setData` serialization. Reconstruct with `new Date(cursor)` at use site.
 
-**Viewer / follow feature** (the cross-cutting concern): `app.globalData.viewer` is `null` (viewing self) or `{ openid, nickName }` (viewing a followed user). `pages/bills` and `pages/stats` read it on `onShow`, set the nav title to `薄荷账（昵称）`/`薄荷账（我）`, pass `viewer.openid` as `targetOpenid` to `getBills`/`getStats`, and switch to read-only (hide the 记一笔 FAB, `bill-item readOnly`). `viewer` is set from `pages/mine` (tap a followed entry) or reset via the 切回我 button. Cloud-side, `getBills`/`getStats` verify an `accepted` `follows` doc before returning another user's data.
+**Viewer / follow feature** (the cross-cutting concern): `app.globalData.viewer` is `null` (viewing self) or `{ openid, nickName }` (viewing a followed user). `pages/bills` and `pages/stats` read it on `onShow`, set the nav title to `薄荷账（昵称）`/`薄荷账（我）` (in `applyViewer`, called from both `onLoad` and `onShow`), pass `viewer.openid` as `targetOpenid` to `getBills`/`getStats`, and switch to read-only (hide the 记一笔 FAB, `bill-item readOnly`). `viewer` is set from `pages/mine` (tap a followed entry) or reset via the 切回我 button. Cloud-side, `getBills`/`getStats` verify an `accepted` `follows` doc before returning another user's data.
+
+**Allow-being-followed toggle**: `users.allowFollow` (absent = `true`). The 「允许被人关注」 switch on `pages/mine` calls `setAllowFollow`, which sets the field and, when turning **off**, cancels every follow where I'm the target: `pending` → `rejected`, `accepted` → `cancelled` (a new status; `getBills`/`getStats` already require `accepted`, so `cancelled` blocks access automatically). `requestFollow` reads the target's `allowFollow` and rejects without inserting when `false`.
+
+**Nickname (薄荷账昵称)**: `users.nickName` is set only via the mine page `<input type="nickname">` (one-tap WeChat suggestion). Cloud functions can't resolve openid→WeChat name. `requestFollow` snapshots the requester's nickName as `followerNickName`; `approveFollow` snapshots the target's as `targetNickName`. Both the share (`openShare`) and scan (`openScan`) entries gate on a set nickName with a `wx.showToast` + early `return` — **no `await` before `wx.scanCode`**, or the user-gesture context is lost and the camera won't open. The nickname input uses `bindinput` to `setData` the bound value live (so the WeChat suggestion isn't reverted by the controlled value) and saves on `bindblur`.
 
 ## Cloud functions
 
@@ -44,9 +48,9 @@ Each is self-contained. The convention: a co-located pure-logic module (`*.js`) 
 ## Cloud DB collections
 
 - `bills` — `{ _openid, amount(cents), category(key), note, date, createTime }`
-- `users` — `{ _openid, nickName, avatarUrl }` (created/patched by `login`)
+- `users` — `{ _openid, nickName, avatarUrl, allowFollow }` (created/patched by `login`; `allowFollow` set by `setAllowFollow`)
 - `categories` — per-user copy of the 8 builtin categories (seeded by `login` on first run)
-- `follows` — `{ followerOpenid, targetOpenid, alias, targetNickName, targetAvatar, status: pending|accepted|rejected, createdAt }`
+- `follows` — `{ followerOpenid, targetOpenid, alias, targetNickName, targetAvatar, followerNickName, followerAvatar, status: pending|accepted|rejected|cancelled, createdAt }` (nickName/avatar snapshots taken at request/approve time)
 
 Permission: 「仅创建者可读写」(owner-only) on all collections; writes always go through cloud functions that inject `OPENID`.
 

@@ -4,7 +4,7 @@
     <image class="qr" src="{{fileID}}" mode="aspectFit" wx:if="{{fileID}}"></image>
     <view class="muted" wx:else>生成中…</view>
     <view class="actions">
-      <view class="btn" bindtap="onSave">保存到相册</view>
+      <view class="btn" bindtap="onSave">保存</view>
       <view class="btn ghost" bindtap="onClose">关闭</view>
     </view>
   </view>

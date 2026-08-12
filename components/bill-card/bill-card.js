@@ -7,6 +7,7 @@ Component({
   },
   data: {
     amountStr: '',      // 显示用输入串，如 '28.5'
+    amountPristine: false, // 编辑模式打开时为 true：首次按键替换旧金额
     category: '',       // 选中分类 key
     note: '',
     date: '',           // yyyy-mm-dd
@@ -19,6 +20,7 @@ Component({
         const first = this.data.categories[0] || {};
         this.setData({
           amountStr: '',
+          amountPristine: false,
           note: '',
           date: this.toInput(new Date()),
           category: first.key || '',
@@ -31,6 +33,7 @@ Component({
         const cat = (this.data.categories.find(c => c.key === b.category) || {});
         this.setData({
           amountStr: formatYuan(b.amount),
+          amountPristine: true,   // 旧金额已显示，首次按键=替换而非追加
           category: b.category,
           note: b.note || '',
           date: this.toInput(new Date(b.date)),
@@ -57,23 +60,26 @@ Component({
     onDate(e) { this.setData({ date: e.detail.value }); },
     onKey(e) {
       const { key } = e.detail;
-      console.log('[bill-card] onKey', key, 'amountStr=', this.data.amountStr);
       let s = this.data.amountStr;
+      let pristine = this.data.amountPristine;
       if (key === 'back') {
-        s = s.slice(0, -1);
+        if (pristine) { s = ''; pristine = false; }   // 编辑态首次退格=清空旧金额
+        else s = s.slice(0, -1);
       } else if (key === 'dot') {
-        if (!s.includes('.')) s += '.';
-      } else if (key === 'plus') {
-        // 连加占位：暂不实现多笔累加，等价于再记
-        this.commit(true);
-      } else if (key === 'again') {
-        this.commit(true);
+        if (pristine) { s = '0.'; pristine = false; }
+        else if (!s.includes('.')) s += '.';
+      } else if (key === 'plus' || key === 'again') {
+        this.commit(true); return;
       } else if (key === 'done') {
-        this.commit(false);
+        this.commit(false); return;
       } else {
-        // 已有两位小数则不再追加，避免 parseToCents 判非法
-        if (/\.\d{2}$/.test(s)) return;
-        s = s + key;
+        // 数字键
+        if (pristine) { s = key; pristine = false; }  // 编辑态首次按数字=替换旧金额
+        else {
+          // 已有两位小数则不再追加，避免 parseToCents 判非法
+          if (/\.\d{2}$/.test(s)) return;
+          s = s + key;
+        }
       }
       // 规整：避免前导双零、多小数点
       if (s.includes('.')) {
@@ -82,7 +88,7 @@ Component({
       } else {
         s = s.replace(/^0+(?=\d)/, '');
       }
-      this.setData({ amountStr: s });
+      this.setData({ amountStr: s, amountPristine: pristine });
     },
     commit(again) {
       const cents = parseToCents(this.data.amountStr);
@@ -107,9 +113,9 @@ Component({
       }
       this.triggerEvent('save', payload);
       if (again) {
-        this.setData({ amountStr: '', note: '' });
+        this.setData({ amountStr: '', amountPristine: false, note: '' });
       } else {
-        this.setData({ amountStr: '', note: '', date: this.toInput(new Date()) });
+        this.setData({ amountStr: '', amountPristine: false, note: '', date: this.toInput(new Date()) });
       }
     },
     onClose() { this.triggerEvent('close'); },

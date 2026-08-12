@@ -1,6 +1,7 @@
 const { getStats } = require('../../utils/db.js');
 const { formatYuan } = require('../../utils/format.js');
 const { BUILTIN_CATEGORIES } = require('../../constants/categories.js');
+const app = getApp();
 const catMeta = {};
 BUILTIN_CATEGORIES.forEach(c => { catMeta[c.key] = c; });
 
@@ -18,9 +19,21 @@ Page({
     legend: [],             // [{name, color, amountLabel, percent}]
     trendMode: 'bar',       // day=detail, month/year=bar
     barData: [],
-    detailList: []          // day 视图明细
+    detailList: [],         // day 视图明细
+    viewer: null            // null=看自己
   },
-  onLoad() { this.refresh().catch(() => {}); },
+  onLoad() { this.applyViewer(); this.refresh().catch(() => {}); },
+  onShow() { this.applyViewer(); this.refresh().catch(() => {}); },
+  applyViewer() {
+    const v = app.globalData.viewer || null;
+    this.setData({ viewer: v });
+    wx.setNavigationBarTitle({ title: v ? ('薄荷账（' + v.nickName + '）') : '薄荷账（我）' });
+  },
+  backToMe() {
+    app.globalData.viewer = null;
+    this.applyViewer();
+    this.refresh().catch(() => {});
+  },
   switchRange(e) { this.setData({ range: e.currentTarget.dataset.r }, () => this.refresh().catch(() => {})); },
   prev() { this.shift(-1); },
   next() { this.shift(1); },
@@ -33,8 +46,9 @@ Page({
   },
   async refresh() {
     this.setData({ dateLabel: this.labelFor() });
+    const v = this.data.viewer;
     let res;
-    try { res = await getStats(this.data.range, new Date(this.data.cursor)); }
+    try { res = await getStats(this.data.range, new Date(this.data.cursor), v && v.openid); }
     catch (e) { wx.showToast({ title: '加载失败', icon: 'none' }); return; }
     if (!res || !res.ok) { wx.showToast({ title: (res && res.error) || '加载失败', icon: 'none' }); return; }
     const total = res.total || 0;

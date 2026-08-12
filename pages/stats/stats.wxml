@@ -1,4 +1,6 @@
 <view class="page-bg">
+  <view class="switch-me" wx:if="{{viewer}}" bindtap="backToMe">‹ 切回我</view>
+
   <view class="seg">
     <view class="seg-item {{range==='day'?'on':''}}" data-r="day" bindtap="switchRange">日</view>
     <view class="seg-item {{range==='month'?'on':''}}" data-r="month" bindtap="switchRange">月</view>

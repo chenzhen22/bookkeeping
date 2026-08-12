@@ -23,13 +23,22 @@ function rangeFor(range, date) {
 
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
-  const { range = 'month', date } = event;
+  const { range = 'month', date, targetOpenid } = event;
   if (!date) return { ok: false, error: '缺少 date' };
+
+  let viewOpenid = OPENID;
+  if (targetOpenid && targetOpenid !== OPENID) {
+    const f = await db.collection('follows')
+      .where({ followerOpenid: OPENID, targetOpenid, status: 'accepted' }).get();
+    if (!f.data.length) return { ok: false, error: '未关注或未通过' };
+    viewOpenid = targetOpenid;
+  }
+
   const { start, end } = rangeFor(range, new Date(date));
 
   // 拉范围内全部账单（个人数据量小，500 上限足够）
   const res = await db.collection('bills')
-    .where({ _openid: OPENID, date: _.gte(start).and(_.lte(end)) })
+    .where({ _openid: viewOpenid, date: _.gte(start).and(_.lte(end)) })
     .orderBy('date', 'asc')
     .limit(500)
     .get();

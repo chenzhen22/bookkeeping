@@ -19,7 +19,11 @@
     </scroll-view>
 
     <view class="meta">
-      <input class="note" placeholder="📝 备注" value="{{note}}" bindinput="onNote" />
+      <view class="note-wrap">
+        <text class="note-tag">备注</text>
+        <input class="note" placeholder="选填，买点啥…" value="{{note}}"
+          bindinput="onNote" cursor-spacing="24" confirm-type="done" />
+      </view>
     </view>
 
     <numpad bind:press="onKey"></numpad>

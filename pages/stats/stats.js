@@ -51,6 +51,7 @@ Page({
     catch (e) { wx.showToast({ title: '加载失败', icon: 'none' }); return; }
     if (!res || !res.ok) { wx.showToast({ title: (res && res.error) || '加载失败', icon: 'none' }); return; }
     const total = res.total || 0;
+    const bills = res.bills || [];
     const ringData = (res.byCategory || []).map((c, i) => ({
       category: c.category,
       amount: c.amount,
@@ -62,18 +63,31 @@ Page({
       amountLabel: formatYuan(r.amount),
       percent: total ? Math.round(r.amount / total * 100) : 0
     }));
+    // 趋势本地按本地时区分桶（云函数 UTC 会把日期归到前一天）
+    let trend;
+    if (this.data.range === 'day') {
+      trend = bills.map(b => ({ label: b.note || (catMeta[b.category] || {}).name || b.category, amount: b.amount }));
+    } else if (this.data.range === 'month') {
+      const d = new Date(this.data.cursor);
+      const days = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      trend = Array.from({ length: days }, (_, i) => ({ label: String(i + 1), amount: 0 }));
+      for (const b of bills) trend[new Date(b.date).getDate() - 1].amount += b.amount;
+    } else {
+      trend = Array.from({ length: 12 }, (_, i) => ({ label: (i + 1) + '月', amount: 0 }));
+      for (const b of bills) trend[new Date(b.date).getMonth()].amount += b.amount;
+    }
     if (this.data.range === 'day') {
       this.setData({
         totalCents: total, totalLabel: formatYuan(total), count: res.count,
         ringData, legend, trendMode: 'detail',
-        detailList: (res.trend || []).map(t => ({ label: t.label, amountLabel: formatYuan(t.amount) })),
+        detailList: trend.map(t => ({ label: t.label, amountLabel: formatYuan(t.amount) })),
         barData: []
       });
     } else {
       this.setData({
         totalCents: total, totalLabel: formatYuan(total), count: res.count,
         ringData, legend, trendMode: 'bar',
-        barData: res.trend || [], detailList: []
+        barData: trend, detailList: []
       });
     }
   },

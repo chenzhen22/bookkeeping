@@ -1,3 +1,5 @@
+const { getRange } = require('./date.js');
+
 function callCloud(name, data = {}) {
   return new Promise((resolve, reject) => {
     wx.cloud.callFunction({
@@ -15,8 +17,10 @@ function callCloud(name, data = {}) {
 const getBillsRange = (start, end, targetOpenid) =>
   callCloud('getBills', { start: start.toISOString(), end: end.toISOString(), targetOpenid: targetOpenid || '' });
 
-const getStats = (range, date, targetOpenid) =>
-  callCloud('getStats', { range, date: new Date(date).toISOString(), targetOpenid: targetOpenid || '' });
+const getStats = (range, date, targetOpenid) => {
+  const { start, end } = getRange(range, new Date(date));
+  return callCloud('getStats', { range, start: start.toISOString(), end: end.toISOString(), targetOpenid: targetOpenid || '' });
+};
 
 const saveBill = (payload) => callCloud('saveBill', payload);
 const deleteBill = (_id) => callCloud('deleteBill', { _id });

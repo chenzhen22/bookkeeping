@@ -24,4 +24,10 @@ function getYearRange(date) {
 function shiftMonth(date, delta) {
   return new Date(date.getFullYear(), date.getMonth() + delta, 1, 0, 0, 0, 0);
 }
-module.exports = { getDayRange, getMonthRange, getYearRange, shiftMonth, startOfDay, endOfDay };
+// 按 range 选日/月/年范围（本地时区，避免云函数 UTC 偏移）
+function getRange(range, date) {
+  if (range === 'day') return getDayRange(date);
+  if (range === 'month') return getMonthRange(date);
+  return getYearRange(date);
+}
+module.exports = { getDayRange, getMonthRange, getYearRange, shiftMonth, startOfDay, endOfDay, getRange };

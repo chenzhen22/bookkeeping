@@ -94,7 +94,7 @@
 | --- | --- | --- |
 | `login` | — | 返回当前用户 `{ openid, user }` |
 | `getBills` | `{ start, end, targetOpenid? }` ISO 时间 | 按区间倒序拉取账单（上限 500）；带 `targetOpenid` 需已通过关注 |
-| `getStats` | `{ range, date, targetOpenid? }` range∈`day/month/year` | 汇总 `total` / `count` / `byCategory` / `trend`；带 `targetOpenid` 需已通过关注 |
+| `getStats` | `{ range, start, end, targetOpenid? }` range∈`day/month/year` | 返回 `total`/`count`/`byCategory`/`bills`；区间由调用端按本地时区算好传入，趋势由前端分桶 |
 | `saveBill` | 账单字段（含 `_id` 则更新） | 校验后写入，单笔上限 1000 万元 |
 | `deleteBill` | `{ _id }` | 校验归属后删除 |
 | `shareQr` | — | 生成 `bohe:follow:<openid>` 二维码并上传云存储，返回 `fileID` |

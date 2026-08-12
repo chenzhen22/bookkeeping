@@ -1,0 +1,115 @@
+# 薄荷账
+
+> 清爽极简的日常支出记账微信小程序。按事项随手记一笔，按日 / 月 / 年查看支出统计与分类占比。只记支出、专注纯粹，无广告打扰。
+
+基于**微信云开发**（云函数 + 云数据库）实现，无需自建后端，数据按 `openid` 隔离，每个用户只能看到自己的账单。
+
+## 功能
+
+- **随手记一笔**：金额、分类、备注、日期，内置数字键盘组件
+- **账单列表**：按日翻阅，支持左滑删除、点击遮罩取消弹框
+- **统计报表**：按日 / 月 / 年查看支出总额、分类占比与趋势图
+- **分类管理**：内置 8 类支出（餐饮 / 交通 / 购物 / 住房 / 娱乐 / 医疗 / 学习 / 其他）
+- **我的**：微信头像昵称授权、分类查看、清除缓存
+
+> 仅记录支出，不涉及收入、预算、虚拟支付与交易。
+
+## 技术栈
+
+- 微信小程序原生开发（WXML / WXSS / JS），`style: v2` 适配新基础库
+- 微信云开发：云函数（`wx-server-sdk`）+ 云数据库
+- 金额以**整数分**为内部单位，避免浮点误差
+- 单元测试：`node:test`（纯函数逻辑，不依赖小程序运行时）
+
+## 目录结构
+
+```
+.
+├── app.js / app.json / app.wxss     # 小程序入口与全局配置
+├── pages/                           # 页面（tabBar）
+│   ├── bills/                       # 账单页
+│   ├── stats/                       # 统计页
+│   └── mine/                        # 我的页
+├── components/                      # 自定义组件
+│   ├── bill-card / bill-item        # 账单卡片
+│   ├── chart/                       # 统计图表
+│   └── numpad/                      # 数字键盘
+├── cloudfunctions/                  # 云函数
+│   ├── login/                       # 登录，拿 openid + 昵称/头像
+│   ├── getBills/                    # 按时间范围查询账单
+│   ├── getStats/                    # 汇总额 / 分类 / 趋势
+│   ├── saveBill/                    # 新增 / 编辑账单（含校验）
+│   └── deleteBill/                  # 删除账单（校验归属）
+├── constants/categories.js          # 内置支出分类
+├── utils/                           # 工具函数
+│   ├── db.js                        # 云函数调用封装
+│   ├── date.js                      # 日 / 月 / 年范围
+│   └── format.js                    # 金额、月份格式化
+├── tests/                           # 单元测试
+└── assets/logo.svg                  # Logo
+```
+
+## 云数据库
+
+仅一个集合：
+
+**`bills`** —— 账单
+
+| 字段 | 说明 |
+| --- | --- |
+| `_id` | 系统主键 |
+| `_openid` | 用户标识，云函数注入，按此隔离数据 |
+| `amount` | 金额，整数分（如 2850 = 28.50 元） |
+| `category` | 分类 key，如 `food` / `transport` |
+| `note` | 备注 |
+| `date` | 账单日期 |
+| `createTime` | 创建时间（服务端时间） |
+
+权限规则：云数据库默认设为「仅创建者可读写」即可，所有写入均在云函数中带上当前 `OPENID`，删除/编辑前会二次校验归属。
+
+## 云函数
+
+| 函数 | 入参 | 作用 |
+| --- | --- | --- |
+| `login` | — | 返回当前用户 `{ openid, user }` |
+| `getBills` | `{ start, end }` ISO 时间 | 按区间倒序拉取账单（上限 500） |
+| `getStats` | `{ range, date }` range∈`day/month/year` | 汇总 `total` / `count` / `byCategory` / `trend` |
+| `saveBill` | 账单字段（含 `_id` 则更新） | 校验后写入，单笔上限 1000 万元 |
+| `deleteBill` | `{ _id }` | 校验归属后删除 |
+
+`saveBill` 的校验逻辑在 `cloudfunctions/saveBill/validateBill.js`，金额必须为正整数分、不超上限、必须有分类与有效日期。
+
+## 本地开发
+
+### 前置要求
+
+- [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)（稳定版）
+- 已注册小程序账号并拿到 AppID（本项目 AppID 已写入 `project.config.json`）
+- 开通**云开发**环境
+
+### 步骤
+
+1. 用微信开发者工具导入本仓库目录
+2. 在工具中确认云开发环境 ID 与 `app.js` 中 `wx.cloud.init` 的 `env` 一致
+3. 右键 `cloudfunctions/` 下各函数 → **上传并部署：云端安装依赖**
+4. 在云开发控制台创建 `bills` 集合，权限设为「仅创建者可读写」
+5. 编译运行，在模拟器或真机预览
+
+> 小程序需完成备案后才能发布线上版本；开发 / 体验版可用于自测。备案相关填写见 [`docs/备案备注.md`](docs/备案备注.md)。
+
+### 运行测试
+
+纯函数逻辑（金额解析、日期范围、账单校验）可在 Node 环境直接跑，无需小程序运行时：
+
+```bash
+node --test tests/
+```
+
+## 设计文档
+
+- [`docs/superpowers/specs/2026-08-11-bookkeeping-miniprogram-design.md`](docs/superpowers/specs/2026-08-11-bookkeeping-miniprogram-design.md) — 设计规格
+- [`docs/superpowers/plans/2026-08-11-bookkeeping-miniprogram.md`](docs/superpowers/plans/2026-08-11-bookkeeping-miniprogram.md) — 实现计划
+
+## License
+
+个人项目，仅供学习交流。

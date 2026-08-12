@@ -1,1 +1,1 @@
-{ "usingComponents": { "share-modal": "./share-modal/share-modal", "follows-modal": "./follows-modal/follows-modal" } }
+{ "usingComponents": { "share-modal": "./share-modal/share-modal", "follows-modal": "./follows-modal/follows-modal", "nickname-modal": "./nickname-modal/nickname-modal" } }

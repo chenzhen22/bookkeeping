@@ -36,3 +36,5 @@
 <follows-modal visible="{{followsVisible}}" incoming="{{incoming}}" following="{{following}}"
   bind:close="closeFollows" bind:approve="onApprove" bind:reject="onReject"
   bind:pick="onPick" bind:alias="onAlias" bind:unfollow="onUnfollow" bind:me="onMe"></follows-modal>
+<nickname-modal visible="{{nickVisible}}"
+  bind:close="onNickClose" bind:confirm="onNickConfirm"></nickname-modal>

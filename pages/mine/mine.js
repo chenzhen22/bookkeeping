@@ -10,7 +10,8 @@ Page({
     following: [],
     shareVisible: false,
     qrFileID: '',
-    followsVisible: false
+    followsVisible: false,
+    nickVisible: false
   },
 
   onShow() {
@@ -58,6 +59,13 @@ Page({
   closeShare() { this.setData({ shareVisible: false }); },
 
   openScan() {
+    if (!app.globalData.userInfo || !app.globalData.userInfo.nickName) {
+      this.setData({ nickVisible: true });
+      return;
+    }
+    this.doScan();
+  },
+  doScan() {
     wx.scanCode({
       onlyFromCamera: true,
       success: async (res) => {
@@ -72,6 +80,12 @@ Page({
       },
       fail: () => {}
     });
+  },
+  onNickClose() { this.setData({ nickVisible: false }); },
+  async onNickConfirm(e) {
+    this.setData({ nickVisible: false });
+    await this.updateUser({ nickName: e.detail.value });
+    if (app.globalData.userInfo && app.globalData.userInfo.nickName) this.doScan();
   },
 
   openFollows() { this.setData({ followsVisible: true }); this.loadFollows(); },

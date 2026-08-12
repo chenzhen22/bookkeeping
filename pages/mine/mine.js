@@ -10,8 +10,7 @@ Page({
     following: [],
     shareVisible: false,
     qrFileID: '',
-    followsVisible: false,
-    nickVisible: false
+    followsVisible: false
   },
 
   onShow() {
@@ -50,12 +49,9 @@ Page({
 
   async openShare() {
     if (!app.globalData.userInfo || !app.globalData.userInfo.nickName) {
-      this.setData({ nickVisible: true });
+      wx.showToast({ title: '请先在上方设置薄荷账昵称', icon: 'none' });
       return;
     }
-    this._generateShare();
-  },
-  async _generateShare() {
     this.setData({ shareVisible: true, qrFileID: '' });
     try {
       const r = await shareQr();
@@ -80,12 +76,6 @@ Page({
       },
       fail: () => {}
     });
-  },
-  onNickClose() { this.setData({ nickVisible: false }); },
-  async onNickConfirm(e) {
-    this.setData({ nickVisible: false });
-    await this.updateUser({ nickName: e.detail.value });
-    if (app.globalData.userInfo && app.globalData.userInfo.nickName) this._generateShare();
   },
 
   openFollows() { this.setData({ followsVisible: true }); this.loadFollows(); },

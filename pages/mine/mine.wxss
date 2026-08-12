@@ -12,3 +12,5 @@
 .set-row { padding: 12px 0; border-bottom: 1px solid #f5f7f9; font-size: 14px; }
 .set-row:last-child { border-bottom: none; }
 .empty { text-align: center; padding: 12px 0; }
+
+.badge { display: inline-block; margin-left: 6px; min-width: 16px; padding: 0 5px; height: 16px; line-height: 16px; text-align: center; font-size: 10px; color: #fff; background: #f0506e; border-radius: 8px; }

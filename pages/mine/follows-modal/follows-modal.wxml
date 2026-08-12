@@ -1,0 +1,27 @@
+<view class="mask" wx:if="{{visible}}" bindtap="onClose">
+  <view class="sheet" catchtap="">
+    <view class="hd">关注<text class="close" bindtap="onClose">关闭</text></view>
+
+    <view class="me-row" bindtap="onMe">
+      <text class="me-ico">👤</text><text class="me-nm">薄荷账（我）</text>
+    </view>
+
+    <view class="sec-title" wx:if="{{incoming.length}}">关注请求</view>
+    <view class="req-row" wx:for="{{incoming}}" wx:key="_id">
+      <image class="av" src="{{item.fromUser.avatarUrl}}" wx:if="{{item.fromUser.avatarUrl}}"></image>
+      <text class="av-ph" wx:else>🌿</text>
+      <text class="nm">{{item.fromUser.nickName}}</text>
+      <text class="btn ok" data-id="{{item._id}}" catchtap="onApprove">同意</text>
+      <text class="btn ghost" data-id="{{item._id}}" catchtap="onReject">拒绝</text>
+    </view>
+
+    <view class="sec-title">我的关注</view>
+    <view class="fol-row" wx:for="{{following}}" wx:key="_id" data-id="{{item._id}}" bindtap="onPick" bindlongpress="onAlias">
+      <image class="av" src="{{item.targetAvatar}}" wx:if="{{item.targetAvatar}}"></image>
+      <text class="av-ph" wx:else>🌿</text>
+      <text class="nm">{{item.alias || item.targetNickName || '薄荷账用户'}}</text>
+      <text class="btn ghost sm" data-id="{{item._id}}" catchtap="onUnfollow">取消</text>
+    </view>
+    <view class="muted empty" wx:if="{{!following.length}}">还没有关注的账单</view>
+  </view>
+</view>

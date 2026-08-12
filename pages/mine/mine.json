@@ -1,1 +1,1 @@
-{ "usingComponents": {} }
+{ "usingComponents": { "share-modal": "./share-modal/share-modal", "follows-modal": "./follows-modal/follows-modal" } }

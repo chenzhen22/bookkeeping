@@ -1,12 +1,22 @@
-const { callCloud } = require('../../utils/db.js');
+const { callCloud, shareQr, requestFollow, listFollows, approveFollow, rejectFollow, setAlias, unfollow } = require('../../utils/db.js');
+const { parseFollowPayload } = require('../../utils/qr.js');
 const app = getApp();
 
 Page({
-  data: { user: { nickName: '', avatarUrl: '' }, categories: [] },
+  data: {
+    user: { nickName: '', avatarUrl: '' },
+    categories: [],
+    incoming: [],
+    following: [],
+    shareVisible: false,
+    qrFileID: '',
+    followsVisible: false
+  },
 
   onShow() {
     this.loadUser();
     this.loadCats();
+    this.loadFollows();
   },
 
   async loadUser() {
@@ -28,6 +38,94 @@ Page({
     db.collection('categories').orderBy('order', 'asc').get().then(res => {
       this.setData({ categories: res.data });
     }).catch(() => {});
+  },
+
+  async loadFollows() {
+    try {
+      const r = await listFollows();
+      if (r && r.ok) this.setData({ incoming: r.incoming, following: r.following });
+    } catch (e) { /* 静默 */ }
+  },
+
+  async openShare() {
+    this.setData({ shareVisible: true, qrFileID: '' });
+    try {
+      const r = await shareQr();
+      if (r && r.ok) this.setData({ qrFileID: r.fileID });
+      else { wx.showToast({ title: (r && r.error) || '生成失败', icon: 'none' }); this.setData({ shareVisible: false }); }
+    } catch (e) { wx.showToast({ title: '生成失败', icon: 'none' }); this.setData({ shareVisible: false }); }
+  },
+  closeShare() { this.setData({ shareVisible: false }); },
+
+  openScan() {
+    wx.scanCode({
+      onlyFromCamera: true,
+      success: async (res) => {
+        const targetOpenid = parseFollowPayload(res.result);
+        if (!targetOpenid) { wx.showToast({ title: '不是薄荷账二维码', icon: 'none' }); return; }
+        try {
+          const r = await requestFollow(targetOpenid);
+          if (r && r.ok) wx.showToast({ title: '已请求，待对方同意', icon: 'none' });
+          else wx.showToast({ title: (r && r.error) || '请求失败', icon: 'none' });
+          this.loadFollows();
+        } catch (e) { wx.showToast({ title: '请求失败', icon: 'none' }); }
+      },
+      fail: () => {}
+    });
+  },
+
+  openFollows() { this.setData({ followsVisible: true }); this.loadFollows(); },
+  closeFollows() { this.setData({ followsVisible: false }); },
+
+  async onApprove(e) {
+    const r = await approveFollow(e.detail._id);
+    if (r && r.ok) wx.showToast({ title: '已同意', icon: 'success' });
+    else wx.showToast({ title: (r && r.error) || '失败', icon: 'none' });
+    this.loadFollows();
+  },
+  async onReject(e) {
+    const r = await rejectFollow(e.detail._id);
+    if (r && r.ok) wx.showToast({ title: '已拒绝', icon: 'none' });
+    else wx.showToast({ title: (r && r.error) || '失败', icon: 'none' });
+    this.loadFollows();
+  },
+  async onAlias(e) {
+    const _id = e.detail._id;
+    wx.showModal({
+      title: '修改备注昵称', editable: true, placeholderText: '给 Ta 起个名字',
+      success: async m => {
+        if (!m.confirm) return;
+        const r = await setAlias(_id, m.content);
+        if (r && r.ok) wx.showToast({ title: '已更新', icon: 'success' });
+        else wx.showToast({ title: (r && r.error) || '失败', icon: 'none' });
+        this.loadFollows();
+      }
+    });
+  },
+  async onUnfollow(e) {
+    const _id = e.detail._id;
+    wx.showModal({
+      title: '取消关注', content: '不再查看该账单？',
+      success: async m => {
+        if (!m.confirm) return;
+        const r = await unfollow(_id);
+        if (r && r.ok) wx.showToast({ title: '已取消', icon: 'none' });
+        else wx.showToast({ title: '失败', icon: 'none' });
+        this.loadFollows();
+      }
+    });
+  },
+  onPick(e) {
+    const f = this.data.following.find(x => x._id === e.detail._id);
+    if (!f) return;
+    app.globalData.viewer = { openid: f.targetOpenid, nickName: f.alias || f.targetNickName || '薄荷账用户' };
+    this.setData({ followsVisible: false });
+    wx.switchTab({ url: '/pages/bills/bills' });
+  },
+  onMe() {
+    app.globalData.viewer = null;
+    this.setData({ followsVisible: false });
+    wx.switchTab({ url: '/pages/bills/bills' });
   },
 
   onChooseAvatar(e) {

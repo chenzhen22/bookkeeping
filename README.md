@@ -10,6 +10,7 @@
 - **账单列表**：按日翻阅，支持左滑删除、点击遮罩取消弹框
 - **统计报表**：按日 / 月 / 年查看支出总额、分类占比与趋势图
 - **分类管理**：内置 8 类支出（餐饮 / 交通 / 购物 / 住房 / 娱乐 / 医疗 / 学习 / 其他）
+- **关注与分享**：生成个人二维码分享，扫码发起关注请求，对方同意后只读查看其账单与统计；可在多个被关注者与「我」间切换，标题动态显示「薄荷账（昵称）」/「薄荷账（我）」
 - **我的**：微信头像昵称授权、分类查看、清除缓存
 
 > 仅记录支出，不涉及收入、预算、虚拟支付与交易。
@@ -39,12 +40,18 @@
 │   ├── getBills/                    # 按时间范围查询账单
 │   ├── getStats/                    # 汇总额 / 分类 / 趋势
 │   ├── saveBill/                    # 新增 / 编辑账单（含校验）
-│   └── deleteBill/                  # 删除账单（校验归属）
+│   ├── deleteBill/                  # 删除账单（校验归属）
+│   ├── shareQr/                     # 生成关注二维码
+│   ├── requestFollow/               # 发起关注请求（幂等）
+│   ├── listFollows/                 # 汇总关注请求与关注列表
+│   ├── approveFollow/ / rejectFollow/  # 审批关注请求
+│   └── setAlias/ / unfollow/        # 改备注 / 取消关注
 ├── constants/categories.js          # 内置支出分类
 ├── utils/                           # 工具函数
 │   ├── db.js                        # 云函数调用封装
 │   ├── date.js                      # 日 / 月 / 年范围
-│   └── format.js                    # 金额、月份格式化
+│   ├── format.js                    # 金额、月份格式化
+│   └── qr.js                        # 二维码载荷 build/parse
 ├── tests/                           # 单元测试
 └── assets/logo.svg                  # Logo
 ```
@@ -67,15 +74,35 @@
 
 权限规则：云数据库默认设为「仅创建者可读写」即可，所有写入均在云函数中带上当前 `OPENID`，删除/编辑前会二次校验归属。
 
+**`follows`** —— 关注关系与请求
+
+| 字段 | 说明 |
+| --- | --- |
+| `_id` | 系统主键 |
+| `followerOpenid` | 关注者 openid（A） |
+| `targetOpenid` | 被关注者 openid（B） |
+| `alias` | A 给 B 起的备注昵称，可改，不影响 B |
+| `targetNickName` / `targetAvatar` | B 同意时快照的昵称 / 头像 |
+| `status` | `pending` / `accepted` / `rejected` |
+| `createdAt` | 创建时间 |
+
+`getBills` / `getStats` 带 `targetOpenid` 时，云函数先校验 `follows` 存在 `accepted` 记录，再按被关注者的 `_openid` 查询，实现只读查看他人账单。
+
 ## 云函数
 
 | 函数 | 入参 | 作用 |
 | --- | --- | --- |
 | `login` | — | 返回当前用户 `{ openid, user }` |
-| `getBills` | `{ start, end }` ISO 时间 | 按区间倒序拉取账单（上限 500） |
-| `getStats` | `{ range, date }` range∈`day/month/year` | 汇总 `total` / `count` / `byCategory` / `trend` |
+| `getBills` | `{ start, end, targetOpenid? }` ISO 时间 | 按区间倒序拉取账单（上限 500）；带 `targetOpenid` 需已通过关注 |
+| `getStats` | `{ range, date, targetOpenid? }` range∈`day/month/year` | 汇总 `total` / `count` / `byCategory` / `trend`；带 `targetOpenid` 需已通过关注 |
 | `saveBill` | 账单字段（含 `_id` 则更新） | 校验后写入，单笔上限 1000 万元 |
 | `deleteBill` | `{ _id }` | 校验归属后删除 |
+| `shareQr` | — | 生成 `bohe:follow:<openid>` 二维码并上传云存储，返回 `fileID` |
+| `requestFollow` | `{ targetOpenid }` | 幂等创建 `pending` 关注请求，禁自关注 |
+| `listFollows` | — | 返回 `{ incoming, following }`，入站请求附请求者昵称/头像 |
+| `approveFollow` / `rejectFollow` | `{ _id }` | 校验 `target=me` 后改 `status`，approve 快照本人昵称/头像 |
+| `setAlias` | `{ _id, alias }` | 校验 `follower=me` 且 `accepted` 后改备注 |
+| `unfollow` | `{ _id }` | 校验 `follower=me` 后删除记录 |
 
 `saveBill` 的校验逻辑在 `cloudfunctions/saveBill/validateBill.js`，金额必须为正整数分、不超上限、必须有分类与有效日期。
 
@@ -92,7 +119,7 @@
 1. 用微信开发者工具导入本仓库目录
 2. 在工具中确认云开发环境 ID 与 `app.js` 中 `wx.cloud.init` 的 `env` 一致
 3. 右键 `cloudfunctions/` 下各函数 → **上传并部署：云端安装依赖**
-4. 在云开发控制台创建 `bills` 集合，权限设为「仅创建者可读写」
+4. 在云开发控制台创建 `bills`、`follows` 集合，权限均设为「仅创建者可读写」
 5. 编译运行，在模拟器或真机预览
 
 > 小程序需完成备案后才能发布线上版本；开发 / 体验版可用于自测。备案相关填写见 [`docs/备案备注.md`](docs/备案备注.md)。
@@ -102,13 +129,16 @@
 纯函数逻辑（金额解析、日期范围、账单校验）可在 Node 环境直接跑，无需小程序运行时：
 
 ```bash
-node --test tests/
+node --test tests/*.test.js
 ```
 
 ## 设计文档
 
-- [`docs/superpowers/specs/2026-08-11-bookkeeping-miniprogram-design.md`](docs/superpowers/specs/2026-08-11-bookkeeping-miniprogram-design.md) — 设计规格
-- [`docs/superpowers/plans/2026-08-11-bookkeeping-miniprogram.md`](docs/superpowers/plans/2026-08-11-bookkeeping-miniprogram.md) — 实现计划
+- [`docs/superpowers/specs/2026-08-11-bookkeeping-miniprogram-design.md`](docs/superpowers/specs/2026-08-11-bookkeeping-miniprogram-design.md) — 基础记账设计规格
+- [`docs/superpowers/plans/2026-08-11-bookkeeping-miniprogram.md`](docs/superpowers/plans/2026-08-11-bookkeeping-miniprogram.md) — 基础记账实现计划
+- [`docs/superpowers/specs/2026-08-12-follow-share-design.md`](docs/superpowers/specs/2026-08-12-follow-share-design.md) — 关注与分享设计规格
+- [`docs/superpowers/plans/2026-08-12-follow-share.md`](docs/superpowers/plans/2026-08-12-follow-share.md) — 关注与分享实现计划
+- [`docs/manual-test-follow.md`](docs/manual-test-follow.md) — 关注与分享手测脚本
 
 ## License
 

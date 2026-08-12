@@ -10,7 +10,8 @@ Page({
     following: [],
     shareVisible: false,
     qrFileID: '',
-    followsVisible: false
+    followsVisible: false,
+    nickFocus: false
   },
 
   onShow() {
@@ -22,6 +23,7 @@ Page({
   async loadUser() {
     if (app.globalData.userInfo) {
       this.setData({ user: app.globalData.userInfo });
+      this._maybeFocusNick();
       return;
     }
     try {
@@ -29,8 +31,17 @@ Page({
       if (r && r.user) {
         app.globalData.userInfo = r.user;
         this.setData({ user: r.user });
+        this._maybeFocusNick();
       }
     } catch (e) { /* 静默：未授权不阻断 */ }
+  },
+
+  _maybeFocusNick() {
+    if (this._nickAutoFocused) return;
+    if (!(this.data.user && this.data.user.nickName)) {
+      this._nickAutoFocused = true;
+      setTimeout(() => { this.setData({ nickFocus: true }); }, 120);
+    }
   },
 
   loadCats() {
@@ -149,7 +160,9 @@ Page({
   onNickInput(e) {
     const v = e.detail.value;
     this._nickDirty = v !== (app.globalData.userInfo && app.globalData.userInfo.nickName);
-    this.setData({ 'user.nickName': v });
+    const patch = { 'user.nickName': v };
+    if (this.data.nickFocus) patch.nickFocus = false;
+    this.setData(patch);
   },
   onNickBlur() {
     if (this._nickDirty) {

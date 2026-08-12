@@ -10,8 +10,8 @@
 - **账单列表**：按日翻阅，左滑露出编辑/删除（只读查看他人时禁用滑动）
 - **统计报表**：按日 / 月 / 年查看支出总额、分类占比与趋势图
 - **分类管理**：内置 8 类支出（餐饮 / 交通 / 购物 / 住房 / 娱乐 / 医疗 / 学习 / 其他）
-- **关注与分享**：生成个人二维码分享，扫码发起关注请求，对方同意后只读查看其账单与统计；可在多个被关注者与「我」间切换。查看他人时账单/统计底部显示「xx的账单」+ 切回我入口，关注列表左滑可改备注或取消关注
-- **我的**：微信头像昵称授权、分类查看、清除缓存
+- **关注与分享**：生成个人二维码分享，扫码发起关注请求（双方均需先设置「薄荷账昵称」，请求里带上昵称）；对方同意后只读查看其账单与统计，导航栏标题变为「薄荷账（昵称）」。可在多个被关注者与「我」间切换，账单/统计底部显示「xx的账单」+ 切回我入口，关注列表左滑可改备注或取消关注。「我的」可开关「允许被人关注」——关闭后既有人关注立即失效、新请求被拒
+- **我的**：微信头像昵称授权（昵称可一键填微信昵称）、分类查看、允许被人关注开关、清除缓存、关于
 
 > 仅记录支出，不涉及收入、预算、虚拟支付与交易。
 
@@ -45,7 +45,8 @@
 │   ├── requestFollow/               # 发起关注请求（幂等）
 │   ├── listFollows/                 # 汇总关注请求与关注列表
 │   ├── approveFollow/ / rejectFollow/  # 审批关注请求
-│   └── setAlias/ / unfollow/        # 改备注 / 取消关注
+│   ├── setAlias/ / unfollow/        # 改备注 / 取消关注
+│   └── setAllowFollow/              # 被关注开关 + 取消既有人关注
 ├── constants/categories.js          # 内置支出分类
 ├── utils/                           # 工具函数
 │   ├── db.js                        # 云函数调用封装
@@ -82,11 +83,21 @@
 | `followerOpenid` | 关注者 openid（A） |
 | `targetOpenid` | 被关注者 openid（B） |
 | `alias` | A 给 B 起的备注昵称，可改，不影响 B |
-| `targetNickName` / `targetAvatar` | B 同意时快照的昵称 / 头像 |
-| `status` | `pending` / `accepted` / `rejected` |
+| `targetNickName` / `targetAvatar` | B 同意时快照的 B 昵称 / 头像 |
+| `followerNickName` / `followerAvatar` | A 发起请求时快照的 A 昵称 / 头像 |
+| `status` | `pending` / `accepted` / `rejected` / `cancelled` |
 | `createdAt` | 创建时间 |
 
 `getBills` / `getStats` 带 `targetOpenid` 时，云函数先校验 `follows` 存在 `accepted` 记录，再按被关注者的 `_openid` 查询，实现只读查看他人账单。
+
+**`users`** —— 用户资料
+
+| 字段 | 说明 |
+| --- | --- |
+| `_openid` | 用户标识 |
+| `nickName` | 薄荷账昵称（「我的」页设置，可一键填微信昵称） |
+| `avatarUrl` | 头像 |
+| `allowFollow` | 是否允许被人关注，缺省视为 `true`；为 `false` 时 `requestFollow` 拒绝、`setAllowFollow` 取消既有人关注 |
 
 ## 云函数
 
@@ -98,11 +109,12 @@
 | `saveBill` | 账单字段（含 `_id` 则更新） | 校验后写入，单笔上限 1000 万元 |
 | `deleteBill` | `{ _id }` | 校验归属后删除 |
 | `shareQr` | — | 生成 `bohe:follow:<openid>` 二维码并上传云存储，返回 `fileID` |
-| `requestFollow` | `{ targetOpenid }` | 幂等创建 `pending` 关注请求，禁自关注 |
+| `requestFollow` | `{ targetOpenid }` | 幂等创建 `pending` 关注请求，禁自关注；快照请求者薄荷账昵称/头像；对方未开启被关注则拒绝 |
 | `listFollows` | — | 返回 `{ incoming, following }`，入站请求附请求者昵称/头像 |
 | `approveFollow` / `rejectFollow` | `{ _id }` | 校验 `target=me` 后改 `status`，approve 快照本人昵称/头像 |
 | `setAlias` | `{ _id, alias }` | 校验 `follower=me` 且 `accepted` 后改备注 |
 | `unfollow` | `{ _id }` | 校验 `follower=me` 后删除记录 |
+| `setAllowFollow` | `{ allow }` | 设置本人 `users.allowFollow`；关闭时取消自己作为 target 的全部 follows（pending→rejected、accepted→cancelled） |
 
 `saveBill` 的校验逻辑在 `cloudfunctions/saveBill/validateBill.js`，金额必须为正整数分、不超上限、必须有分类与有效日期。
 
@@ -138,6 +150,8 @@ node --test tests/*.test.js
 - [`docs/superpowers/plans/2026-08-11-bookkeeping-miniprogram.md`](docs/superpowers/plans/2026-08-11-bookkeeping-miniprogram.md) — 基础记账实现计划
 - [`docs/superpowers/specs/2026-08-12-follow-share-design.md`](docs/superpowers/specs/2026-08-12-follow-share-design.md) — 关注与分享设计规格
 - [`docs/superpowers/plans/2026-08-12-follow-share.md`](docs/superpowers/plans/2026-08-12-follow-share.md) — 关注与分享实现计划
+- [`docs/superpowers/specs/2026-08-12-follow-name-and-toggle-design.md`](docs/superpowers/specs/2026-08-12-follow-name-and-toggle-design.md) — 关注请求显示昵称 + 被关注开关设计规格
+- [`docs/superpowers/plans/2026-08-12-follow-name-and-toggle.md`](docs/superpowers/plans/2026-08-12-follow-name-and-toggle.md) — 关注请求显示昵称 + 被关注开关实现计划
 - [`docs/manual-test-follow.md`](docs/manual-test-follow.md) — 关注与分享手测脚本
 
 ## License

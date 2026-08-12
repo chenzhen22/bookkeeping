@@ -1,0 +1,15 @@
+Component({
+  properties: {
+    visible: { type: Boolean, value: false }
+  },
+  data: { value: '' },
+  methods: {
+    onClose() { this.triggerEvent('close'); },
+    onBlur(e) { this.setData({ value: e.detail.value }); },
+    onConfirm() {
+      const v = (this.data.value || '').trim();
+      if (!v) { wx.showToast({ title: '请先填写昵称', icon: 'none' }); return; }
+      this.triggerEvent('confirm', { value: v });
+    }
+  }
+});

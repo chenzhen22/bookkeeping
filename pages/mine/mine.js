@@ -49,6 +49,13 @@ Page({
   },
 
   async openShare() {
+    if (!app.globalData.userInfo || !app.globalData.userInfo.nickName) {
+      this.setData({ nickVisible: true });
+      return;
+    }
+    this._generateShare();
+  },
+  async _generateShare() {
     this.setData({ shareVisible: true, qrFileID: '' });
     try {
       const r = await shareQr();
@@ -59,13 +66,6 @@ Page({
   closeShare() { this.setData({ shareVisible: false }); },
 
   openScan() {
-    if (!app.globalData.userInfo || !app.globalData.userInfo.nickName) {
-      this.setData({ nickVisible: true });
-      return;
-    }
-    this.doScan();
-  },
-  doScan() {
     wx.scanCode({
       onlyFromCamera: true,
       success: async (res) => {
@@ -85,7 +85,7 @@ Page({
   async onNickConfirm(e) {
     this.setData({ nickVisible: false });
     await this.updateUser({ nickName: e.detail.value });
-    if (app.globalData.userInfo && app.globalData.userInfo.nickName) this.doScan();
+    if (app.globalData.userInfo && app.globalData.userInfo.nickName) this._generateShare();
   },
 
   openFollows() { this.setData({ followsVisible: true }); this.loadFollows(); },

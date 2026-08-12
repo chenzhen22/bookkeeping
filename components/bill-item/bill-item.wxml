@@ -1,6 +1,8 @@
 <view class="swipe">
-  <view class="act-btn edit-btn" catchtap="onEdit" wx:if="{{!readOnly}}">编辑</view>
-  <view class="act-btn del-btn" catchtap="onDelete" wx:if="{{!readOnly}}">删除</view>
+  <view class="acts" wx:if="{{!readOnly}}">
+    <view class="act edit" catchtap="onEdit">编辑</view>
+    <view class="act del" catchtap="onDelete">删除</view>
+  </view>
   <view class="row swipe-row {{moving ? '' : 'trans'}}"
         style="transform: translateX({{translateX}}px);"
         bindtap="onTap"

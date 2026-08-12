@@ -1,7 +1,8 @@
 .swipe { position: relative; overflow: hidden; border-bottom: 1px solid #f5f7f9; }
-.act-btn { position: absolute; top: 0; bottom: 0; width: 72px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; }
-.edit-btn { left: 0; background: #3eb575; }
-.del-btn { right: 0; background: #f0506e; }
+.acts { position: absolute; right: 0; top: 0; bottom: 0; display: flex; }
+.act { width: 75px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; }
+.act.edit { background: #3eb575; }
+.act.del { background: #f0506e; }
 .row { display: flex; align-items: center; padding: 12px; background: #fff; }
 .swipe-row { position: relative; }
 .swipe-row.trans { transition: transform .18s ease; }

@@ -62,6 +62,10 @@ Page({
   closeShare() { this.setData({ shareVisible: false }); },
 
   openScan() {
+    if (!app.globalData.userInfo || !app.globalData.userInfo.nickName) {
+      wx.showToast({ title: '请先在上方设置薄荷账昵称', icon: 'none' });
+      return;
+    }
     wx.scanCode({
       onlyFromCamera: true,
       success: async (res) => {

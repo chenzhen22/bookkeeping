@@ -118,7 +118,7 @@ Page({
   onPick(e) {
     const f = this.data.following.find(x => x._id === e.detail._id);
     if (!f) return;
-    app.globalData.viewer = { openid: f.targetOpenid, nickName: f.alias || f.targetNickName || '薄荷账用户' };
+    app.globalData.viewer = { openid: f.targetOpenid, nickName: f.alias || f.targetNickName || '微信用户' };
     this.setData({ followsVisible: false });
     wx.switchTab({ url: '/pages/bills/bills' });
   },

@@ -7,6 +7,6 @@
     bindtap="onTap" bindtouchstart="onTouchStart" bindtouchmove="onTouchMove" bindtouchend="onTouchEnd">
     <image class="av" src="{{item.targetAvatar}}" wx:if="{{item.targetAvatar}}"></image>
     <text class="av-ph" wx:else>🌿</text>
-    <text class="nm">{{item.alias || item.targetNickName || '薄荷账用户'}}</text>
+    <text class="nm">{{item.alias || item.targetNickName || '微信用户'}}</text>
   </view>
 </view>

@@ -27,7 +27,7 @@ exports.main = async () => {
     incoming: incoming.map(d => ({
       _id: d._id, followerOpenid: d.followerOpenid, createdAt: d.createdAt,
       fromUser: {
-        nickName: d.followerNickName || (userMap[d.followerOpenid] || {}).nickName || '薄荷账用户',
+        nickName: d.followerNickName || (userMap[d.followerOpenid] || {}).nickName || '微信用户',
         avatarUrl: d.followerAvatar || (userMap[d.followerOpenid] || {}).avatarUrl || '',
       },
     })),

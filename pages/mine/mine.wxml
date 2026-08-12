@@ -23,6 +23,10 @@
     <view class="set-row" bindtap="openFollows">
       我的关注<text class="badge" wx:if="{{incoming.length}}">{{incoming.length}}</text>
     </view>
+    <view class="set-row switch-row">
+      <text>允许被人关注</text>
+      <switch checked="{{user.allowFollow !== false}}" bindchange="onAllowFollow" />
+    </view>
   </view>
 
   <view class="card sec">

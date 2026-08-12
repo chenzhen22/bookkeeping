@@ -1,4 +1,4 @@
-const { callCloud, shareQr, requestFollow, listFollows, approveFollow, rejectFollow, setAlias, unfollow } = require('../../utils/db.js');
+const { callCloud, shareQr, requestFollow, listFollows, approveFollow, rejectFollow, setAlias, unfollow, setAllowFollow } = require('../../utils/db.js');
 const { parseFollowPayload } = require('../../utils/qr.js');
 const app = getApp();
 
@@ -163,6 +163,28 @@ Page({
       }
     } catch (e) {
       wx.showToast({ title: '保存失败', icon: 'none' });
+    }
+  },
+
+  async onAllowFollow(e) {
+    const allow = e.detail.value;
+    const prev = this.data.user && this.data.user.allowFollow !== false;
+    // 乐观更新
+    const user = { ...this.data.user, allowFollow: allow };
+    this.setData({ user });
+    app.globalData.userInfo = user;
+    try {
+      const r = await setAllowFollow(allow);
+      if (r && r.ok) {
+        wx.showToast({ title: allow ? '已开启被关注' : '已关闭被关注', icon: 'none' });
+        this.loadFollows();
+      } else {
+        wx.showToast({ title: (r && r.error) || '失败', icon: 'none' });
+        this.setData({ user: { ...this.data.user, allowFollow: prev } });
+      }
+    } catch (err) {
+      wx.showToast({ title: '失败', icon: 'none' });
+      this.setData({ user: { ...this.data.user, allowFollow: prev } });
     }
   },
 

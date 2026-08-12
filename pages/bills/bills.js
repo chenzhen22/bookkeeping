@@ -85,15 +85,9 @@ Page({
       }
     } catch (err) { wx.showToast({ title: '保存失败', icon: 'none' }); }
   },
-  onItemLong(e) {
+  onItemEdit(e) {
     const bill = e.detail.bill;
-    wx.showActionSheet({
-      itemList: ['编辑', '删除'],
-      success: r => {
-        if (r.tapIndex === 0) { this.setData({ editBill: bill, cardVisible: true }); }
-        else if (r.tapIndex === 1) { this.confirmDelete(bill); }
-      }
-    });
+    this.setData({ editBill: bill, cardVisible: true });
   },
   onItemDelete(e) {
     // 左滑删除：直接复用确认删除流程

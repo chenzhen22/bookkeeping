@@ -1,8 +1,9 @@
 <view class="swipe">
-  <view class="del-btn" catchtap="onDelete" wx:if="{{!readOnly}}">删除</view>
+  <view class="act-btn edit-btn" catchtap="onEdit" wx:if="{{!readOnly}}">编辑</view>
+  <view class="act-btn del-btn" catchtap="onDelete" wx:if="{{!readOnly}}">删除</view>
   <view class="row swipe-row {{moving ? '' : 'trans'}}"
         style="transform: translateX({{translateX}}px);"
-        bindtap="onTap" bindlongpress="onLong"
+        bindtap="onTap"
         bindtouchstart="onTouchStart" bindtouchmove="onTouchMove" bindtouchend="onTouchEnd">
     <view class="icon">{{catMeta[bill.category].icon || '📝'}}</view>
     <view class="mid">

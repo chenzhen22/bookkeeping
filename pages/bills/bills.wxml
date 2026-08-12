@@ -20,7 +20,7 @@
       <view class="card grp">
         <bill-item wx:for="{{item.items}}" wx:for-item="b" wx:key="_id"
           bill="{{b}}" catMeta="{{catMeta}}" readOnly="{{!!viewer}}"
-          bind:longpress="onItemLong" bind:delete="onItemDelete"></bill-item>
+          bind:edit="onItemEdit" bind:delete="onItemDelete"></bill-item>
       </view>
     </block>
     <view class="empty muted" wx:if="{{groups.length===0}}">{{viewer ? '对方本月暂无记录' : '本月暂无记录，点右下角 + 记一笔'}}</view>

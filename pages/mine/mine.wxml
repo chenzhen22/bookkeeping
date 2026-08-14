@@ -7,26 +7,36 @@
   </view>
 
   <view class="card sec">
-    <view class="sec-title">分类管理</view>
-    <view class="cat-row" wx:for="{{categories}}" wx:key="_id">
-      <text class="cat-ico">{{item.icon}}</text>
-      <text class="cat-nm">{{item.name}}</text>
-      <text class="cat-tag" wx:if="{{item.isBuiltin}}">内置</text>
+    <view class="sec-title collapse-head" bindtap="toggleCats">
+      分类管理<text class="arrow {{catCollapsed ? '' : 'open'}}">›</text>
+      <text class="cat-count" wx:if="{{categories.length}}">{{categories.length}} 个</text>
     </view>
-    <view class="muted empty" wx:if="{{categories.length===0}}">暂无分类</view>
+    <block wx:if="{{!catCollapsed}}">
+      <view class="cat-row" wx:for="{{categories}}" wx:key="_id">
+        <text class="cat-ico">{{item.icon}}</text>
+        <text class="cat-nm">{{item.name}}</text>
+        <text class="cat-tag" wx:if="{{item.isBuiltin}}">内置</text>
+      </view>
+      <view class="muted empty" wx:if="{{categories.length===0}}">暂无分类</view>
+    </block>
   </view>
 
   <view class="card sec">
-    <view class="sec-title">关注与分享</view>
-    <view class="set-row" bindtap="openShare">分享我的二维码</view>
-    <view class="set-row" bindtap="openScan">扫一扫，关注别人</view>
-    <view class="set-row" bindtap="openFollows">
-      我的关注<text class="badge" wx:if="{{incoming.length}}">{{incoming.length}}</text>
+    <view class="sec-title collapse-head" bindtap="toggleFollow">
+      关注与分享<text class="arrow {{followCollapsed ? '' : 'open'}}">›</text>
+      <text class="cat-count" wx:if="{{incoming.length}}">{{incoming.length}} 待处理</text>
     </view>
-    <view class="set-row switch-row">
-      <text>允许被人关注</text>
-      <switch checked="{{user.allowFollow !== false}}" bindchange="onAllowFollow" />
-    </view>
+    <block wx:if="{{!followCollapsed}}">
+      <view class="set-row" bindtap="openShare">分享我的二维码</view>
+      <view class="set-row" bindtap="openScan">扫一扫，关注别人</view>
+      <view class="set-row" bindtap="openFollows">
+        我的关注<text class="badge" wx:if="{{incoming.length}}">{{incoming.length}}</text>
+      </view>
+      <view class="set-row switch-row">
+        <text>允许被人关注</text>
+        <switch checked="{{user.allowFollow !== false}}" bindchange="onAllowFollow" />
+      </view>
+    </block>
   </view>
 
   <view class="card sec">

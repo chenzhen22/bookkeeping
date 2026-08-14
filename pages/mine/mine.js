@@ -11,7 +11,9 @@ Page({
     shareVisible: false,
     qrFileID: '',
     followsVisible: false,
-    nickFocus: false
+    nickFocus: false,
+    catCollapsed: true,
+    followCollapsed: true
   },
 
   onShow() {
@@ -49,6 +51,14 @@ Page({
     db.collection('categories').orderBy('order', 'asc').get().then(res => {
       this.setData({ categories: res.data });
     }).catch(() => {});
+  },
+
+  toggleCats() {
+    this.setData({ catCollapsed: !this.data.catCollapsed });
+  },
+
+  toggleFollow() {
+    this.setData({ followCollapsed: !this.data.followCollapsed });
   },
 
   async loadFollows() {
@@ -183,26 +193,46 @@ Page({
     }
   },
 
-  async onAllowFollow(e) {
+  onAllowFollow(e) {
     const allow = e.detail.value;
     const prev = this.data.user && this.data.user.allowFollow !== false;
-    // 乐观更新
-    const user = { ...this.data.user, allowFollow: allow };
-    this.setData({ user });
-    app.globalData.userInfo = user;
-    try {
-      const r = await setAllowFollow(allow);
-      if (r && r.ok) {
-        wx.showToast({ title: allow ? '已开启被关注' : '已关闭被关注', icon: 'none' });
-        this.loadFollows();
-      } else {
-        wx.showToast({ title: (r && r.error) || '失败', icon: 'none' });
-        this.setData({ user: { ...this.data.user, allowFollow: prev } });
+    if (allow === prev) return;
+    const verb = allow ? '开启' : '关闭';
+    const content = allow
+      ? '开启后，其他人可以扫码关注你，并经你同意后查看你的账单。'
+      : '关闭后，已同意关注你的人将被取消，对方无法再查看你的账单。';
+    wx.showModal({
+      title: `确认${verb}被关注？`,
+      content,
+      confirmText: verb,
+      cancelText: '取消',
+      success: async m => {
+        if (!m.confirm) {
+          // 用户取消：还原开关状态
+          const back = { ...this.data.user, allowFollow: prev };
+          this.setData({ user: back });
+          app.globalData.userInfo = back;
+          return;
+        }
+        // 乐观更新
+        const user = { ...this.data.user, allowFollow: allow };
+        this.setData({ user });
+        app.globalData.userInfo = user;
+        try {
+          const r = await setAllowFollow(allow);
+          if (r && r.ok) {
+            wx.showToast({ title: allow ? '已开启被关注' : '已关闭被关注', icon: 'none' });
+            this.loadFollows();
+          } else {
+            wx.showToast({ title: (r && r.error) || '失败', icon: 'none' });
+            this.setData({ user: { ...this.data.user, allowFollow: prev } });
+          }
+        } catch (err) {
+          wx.showToast({ title: '失败', icon: 'none' });
+          this.setData({ user: { ...this.data.user, allowFollow: prev } });
+        }
       }
-    } catch (err) {
-      wx.showToast({ title: '失败', icon: 'none' });
-      this.setData({ user: { ...this.data.user, allowFollow: prev } });
-    }
+    });
   },
 
   clearCache() {

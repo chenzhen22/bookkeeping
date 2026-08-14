@@ -1,11 +1,11 @@
 .mask { position: fixed; left: 0; right: 0; top: 0; bottom: 0; background: rgba(0,0,0,.35); display: flex; align-items: flex-end; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 100; }
 .mask.show { opacity: 1; pointer-events: auto; }
-.sheet { width: 100%; background: #fff; border-radius: 18px 18px 0 0; padding: 14px 14px 0; transform: translateY(100%); transition: transform .25s; }
+.sheet { position: relative; width: 100%; background: #fff; border-radius: 18px 18px 0 0; padding: 14px 14px 0; transform: translateY(100%); transition: transform .25s; }
 .mask.show .sheet { transform: translateY(0); }
 
 .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .date-pill { background: #e8f7ef; border-radius: 999px; padding: 8px 14px; font-size: 15px; font-weight: 600; color: #1a2b33; }
-.close { width: 28px; height: 28px; line-height: 28px; text-align: center; color: #9aa5b1; font-size: 16px; }
+.close { position: absolute; right: 30px; top: 12px; width: 32px; height: 32px; line-height: 32px; text-align: center; color: #9aa5b1; font-size: 18px; z-index: 5; }
 
 .amt-label { text-align: center; font-size: 12px; color: #9aa5b1; }
 .amt { text-align: center; font-size: 36px; font-weight: 700; color: #1a2b33; margin: 4px 0 12px; }

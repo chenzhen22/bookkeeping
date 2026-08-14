@@ -5,6 +5,10 @@
 .nick { text-align: center; font-size: 15px; border-bottom: 1px solid #f0f3f6; padding: 4px 8px; }
 .sec { margin: 0 16px 12px; padding: 14px; }
 .sec-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.collapse-head { display: flex; align-items: center; }
+.collapse-head .arrow { margin-left: auto; font-size: 16px; color: #9aa5b1; transition: transform .2s; }
+.collapse-head .arrow.open { transform: rotate(90deg); }
+.cat-count { margin-left: 6px; font-size: 12px; font-weight: 400; color: #9aa5b1; }
 .cat-row { display: flex; align-items: center; padding: 8px 0; border-bottom: 1px solid #f5f7f9; }
 .cat-ico { margin-right: 10px; font-size: 18px; }
 .cat-nm { flex: 1; font-size: 14px; }

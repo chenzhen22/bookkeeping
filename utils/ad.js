@@ -22,7 +22,6 @@ let ad = null
 function getAd() {
   if (ad) return ad
   ad = wx.createRewardedVideoAd({ adUnitId: AD_UNIT_ID })
-  ad.onLoad(() => {})
   ad.onError((err) => { console.warn('[ad] 广告错误', err) })
   // 完播才记今日已看；中途关闭(isEnded=false)不记，下次 onShow 还会再弹
   ad.onClose((res) => {

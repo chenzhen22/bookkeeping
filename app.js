@@ -28,9 +28,9 @@ App({
       },
       fail: () => console.warn('login 失败')
     });
-    preloadAd() // 预加载激励视频广告，失败静默
+    preloadAd(); // 预加载激励视频广告，失败静默
   },
   onShow() {
-    tryShowAd().catch(() => {}) // 冷启动 + 后台返回都触发；今日已看则跳过
+    tryShowAd().catch(() => {}); // 冷启动 + 后台返回都触发；今日已看则跳过
   }
 });

@@ -1,7 +1,7 @@
 <view class="mask {{visible ? 'show' : ''}}" catchtap="onClose">
   <view class="sheet" catchtap="noop">
     <view class="top">
-      <picker mode="date" value="{{date}}" bindchange="onDate">
+      <picker mode="date" value="{{date}}" end="{{maxDate}}" bindchange="onDate">
         <view class="date-pill">📅 {{dateLabel}}</view>
       </picker>
       <view class="close" bindtap="onClose">✕</view>
@@ -26,6 +26,6 @@
       </view>
     </view>
 
-    <numpad bind:press="onKey"></numpad>
+    <numpad disabled="{{submitting}}" bind:press="onKey"></numpad>
   </view>
 </view>

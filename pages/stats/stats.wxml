@@ -1,4 +1,4 @@
-<view class="page-bg">
+<view class="page-bg" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
   <view class="seg">
     <view class="seg-item {{range==='day'?'on':''}}" data-r="day" bindtap="switchRange">日</view>
     <view class="seg-item {{range==='month'?'on':''}}" data-r="month" bindtap="switchRange">月</view>

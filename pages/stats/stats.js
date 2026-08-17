@@ -1,5 +1,6 @@
 const { getStats } = require('../../utils/db.js');
 const { formatYuan } = require('../../utils/format.js');
+const { startOfDay } = require('../../utils/date.js');
 const { BUILTIN_CATEGORIES } = require('../../constants/categories.js');
 const app = getApp();
 const catMeta = {};
@@ -37,8 +38,38 @@ Page({
   switchRange(e) { this.setData({ range: e.currentTarget.dataset.r }, () => this.refresh().catch(() => {})); },
   prev() { this.shift(-1); },
   next() { this.shift(1); },
+  // 左右滑动切换日期：左滑(下一期)、右滑(上一期)
+  onTouchStart(e) {
+    const t = e.touches[0];
+    this._tx = t.clientX;
+    this._ty = t.clientY;
+  },
+  onTouchEnd(e) {
+    const t = e.changedTouches[0];
+    const sx = this._tx || 0;
+    const sy = this._ty || 0;
+    const dx = t.clientX - sx;
+    const dy = t.clientY - sy;
+    // 水平位移需足够且大于竖向位移才算左右滑动，避免与上下滚动冲突
+    if (Math.abs(dx) < 50 || Math.abs(dx) <= Math.abs(dy)) return;
+    if (dx < 0) this.next(); else this.prev();
+  },
   shift(d) {
     const c = new Date(this.data.cursor);
+    if (d > 0) {
+      // 不能查看晚于今天的日期
+      const today = new Date();
+      let beyond = false;
+      if (this.data.range === 'day') {
+        beyond = c.getTime() >= startOfDay(today).getTime(); // 已是今天或更晚
+      } else if (this.data.range === 'month') {
+        beyond = c.getFullYear() > today.getFullYear()
+          || (c.getFullYear() === today.getFullYear() && c.getMonth() >= today.getMonth());
+      } else {
+        beyond = c.getFullYear() >= today.getFullYear();
+      }
+      if (beyond) return;
+    }
     if (this.data.range === 'day') c.setDate(c.getDate() + d);
     else if (this.data.range === 'month') c.setMonth(c.getMonth() + d);
     else c.setFullYear(c.getFullYear() + d);

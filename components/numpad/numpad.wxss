@@ -3,3 +3,4 @@
 .key:active { background: #f3f6f9; }
 .key-fn { background: #f3f6f9; color: #9aa5b1; }
 .key-done { background: #3eb575; color: #fff; font-weight: 600; grid-column: span 2; }
+.pad-disabled .key { opacity: .5; }

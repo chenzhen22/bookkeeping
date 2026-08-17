@@ -1,4 +1,4 @@
-<view class="pad">
+<view class="pad {{disabled ? 'pad-disabled' : ''}}">
   <block wx:for="{{keys}}" wx:key="k">
     <view class="key {{item.k==='done' ? 'key-done' : ''}} {{item.k==='again'||item.k==='plus'||item.k==='back' ? 'key-fn' : ''}}"
       data-k="{{item.k}}" bindtap="onTap">{{item.t}}</view>

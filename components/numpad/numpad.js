@@ -1,4 +1,7 @@
 Component({
+  properties: {
+    disabled: { type: Boolean, value: false } // 保存进行中：禁用按键，防重复提交
+  },
   data: {
     keys: [
       { k: '7', t: '7' }, { k: '8', t: '8' }, { k: '9', t: '9' }, { k: 'back', t: '⌫' },
@@ -9,6 +12,7 @@ Component({
   },
   methods: {
     onTap(e) {
+      if (this.data.disabled) return; // 保存进行中，忽略按键
       const k = e.currentTarget.dataset.k;
       console.log('[numpad] press', k);
       this.triggerEvent('press', { key: k });

@@ -67,24 +67,36 @@ Page({
     });
   },
   prevMonth() { this.setData({ cursor: shiftMonth(new Date(this.data.cursor), -1).getTime() }, () => this.refresh().catch(() => {})); },
-  nextMonth() { this.setData({ cursor: shiftMonth(new Date(this.data.cursor), 1).getTime() }, () => this.refresh().catch(() => {})); },
+  nextMonth() {
+    // 不能查看晚于本月（今天所在月）的账单
+    const cur = new Date(this.data.cursor);
+    const today = new Date();
+    const sameYM = cur.getFullYear() === today.getFullYear() && cur.getMonth() === today.getMonth();
+    const after = cur.getFullYear() > today.getFullYear()
+      || (cur.getFullYear() === today.getFullYear() && cur.getMonth() > today.getMonth());
+    if (sameYM || after) return;
+    this.setData({ cursor: shiftMonth(cur, 1).getTime() }, () => this.refresh().catch(() => {}));
+  },
   openCard() { this.setData({ editBill: null, cardVisible: true }); },
   closeCard() { this.setData({ cardVisible: false }); },
   async onSave(e) {
     const p = e.detail;
     console.log('[bills] onSave', p);
+    const card = this.selectComponent('#billCard');
     try {
       const r = await saveBill(p);
       console.log('[bills] saveBill result', r);
-      if (!r || !r.ok) { wx.showToast({ title: (r && r.error) || '保存失败', icon: 'none' }); return; }
+      if (!r || !r.ok) { wx.showToast({ title: (r && r.error) || '保存失败', icon: 'none' }); if (card) card.saveDone(); return; }
       if (p.again) {
         wx.showToast({ title: '已记一笔', icon: 'none' });
+        if (card) card.saveDone();
         this.refresh().catch(() => {});
       } else {
         this.setData({ cardVisible: false });
+        if (card) card.saveDone();
         this.refresh().catch(() => {});
       }
-    } catch (err) { wx.showToast({ title: '保存失败', icon: 'none' }); }
+    } catch (err) { wx.showToast({ title: '保存失败', icon: 'none' }); if (card) card.saveDone(); }
   },
   onItemEdit(e) {
     const bill = e.detail.bill;

@@ -15,14 +15,17 @@ Component({
     note: '',
     date: '',           // yyyy-mm-dd
     dateLabel: '',      // 友好显示，如「今天 8月12日 周三」
-    catName: ''
+    catName: '',
+    submitting: false,  // 保存进行中，防重复提交
+    maxDate: ''         // 日期选择上限=今天 yyyy-mm-dd
   },
   observers: {
     'visible': function (v) {
       // 打开时若非编辑模式，重置为干净状态（避免上次编辑残留）
+      const today = this.toInput(new Date());
+      this.setData({ maxDate: today, submitting: false });
       if (v && !(this.data.editBill && this.data.editBill._id)) {
         const first = this.data.categories[0] || {};
-        const today = this.toInput(new Date());
         this.setData({
           amountStr: '',
           amountPristine: false,
@@ -75,7 +78,9 @@ Component({
     },
     onNote(e) { this.setData({ note: e.detail.value }); },
     onDate(e) {
-      const v = e.detail.value;
+      let v = e.detail.value;
+      // 防御：选择日期不得晚于今天
+      if (this.data.maxDate && v > this.data.maxDate) v = this.data.maxDate;
       this.setData({ date: v, dateLabel: this.fmtDateLabel(v) });
     },
     onKey(e) {
@@ -111,6 +116,7 @@ Component({
       this.setData({ amountStr: s, amountPristine: pristine });
     },
     commit(again) {
+      if (this.data.submitting) return; // 保存进行中，忽略重复提交
       const cents = parseToCents(this.data.amountStr);
       if (cents <= 0) {
         wx.showToast({ title: '请输入金额', icon: 'none' });
@@ -130,6 +136,7 @@ Component({
       if (this.data.editBill && this.data.editBill._id) {
         payload._id = this.data.editBill._id;
       }
+      this.setData({ submitting: true }); // 锁定，等待父组件 saveDone() 复位
       this.triggerEvent('save', payload);
       if (again) {
         this.setData({ amountStr: '', amountPristine: false, note: '' });
@@ -137,6 +144,8 @@ Component({
         this.setData({ amountStr: '', amountPristine: false, note: '', date: this.toInput(new Date()) });
       }
     },
+    // 父组件保存结束（成功/失败）后调用，解除锁定
+    saveDone() { this.setData({ submitting: false }); },
     onClose() { this.triggerEvent('close'); },
     noop() {} // 遮罩点击不关闭(防误触)，由关闭按钮关
   }

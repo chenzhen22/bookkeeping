@@ -35,7 +35,10 @@ Page({
     this.applyViewer();
     this.refresh().catch(() => {});
   },
-  switchRange(e) { this.setData({ range: e.currentTarget.dataset.r }, () => this.refresh().catch(() => {})); },
+  switchRange(e) {
+    // 切换日月年时，默认回到当日/当月/当年
+    this.setData({ range: e.currentTarget.dataset.r, cursor: Date.now() }, () => this.refresh().catch(() => {}));
+  },
   prev() { this.shift(-1); },
   next() { this.shift(1); },
   // 左右滑动切换日期：左滑(下一期)、右滑(上一期)

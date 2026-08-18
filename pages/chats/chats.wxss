@@ -1,0 +1,12 @@
+.chats { min-height: 100vh; background: #f3f6f9; }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 24rpx 32rpx; background: #fff; }
+.title { font-size: 36rpx; font-weight: 600; }
+.remind { color: #3eb575; font-size: 28rpx; }
+.empty { text-align: center; color: #9aa5b1; padding: 120rpx 0; font-size: 28rpx; }
+.row { display: flex; align-items: center; padding: 24rpx 32rpx; background: #fff; border-bottom: 1rpx solid #f0f2f5; }
+.avatar { width: 80rpx; height: 80rpx; border-radius: 50%; background: #eef1f4; flex-shrink: 0; }
+.mid { margin-left: 24rpx; flex: 1; overflow: hidden; }
+.row1 { display: flex; align-items: center; }
+.nick { font-size: 30rpx; color: #1f2d3d; }
+.badge { margin-left: 16rpx; background: #f5455c; color: #fff; font-size: 22rpx; border-radius: 20rpx; padding: 2rpx 14rpx; }
+.preview { display: block; margin-top: 8rpx; font-size: 26rpx; color: #9aa5b1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

@@ -34,7 +34,13 @@ const setAlias = (_id, alias) => callCloud('setAlias', { _id, alias });
 const unfollow = (_id) => callCloud('unfollow', { _id });
 const setAllowFollow = (allow) => callCloud('setAllowFollow', { allow });
 
+const listChats = () => callCloud('listChats');
+const sendMessage = (payload) => callCloud('sendMessage', payload);
+const pullMessages = (peerOpenid) => callCloud('pullMessages', { peer: peerOpenid });
+const sendReminder = (peerOpenid, content) => callCloud('sendReminder', { peer: peerOpenid, content });
+
 module.exports = {
   callCloud, getBillsRange, getStats, saveBill, deleteBill,
   shareQr, requestFollow, listFollows, approveFollow, rejectFollow, setAlias, unfollow, setAllowFollow,
+  listChats, sendMessage, pullMessages, sendReminder,
 };

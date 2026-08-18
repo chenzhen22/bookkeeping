@@ -1,0 +1,19 @@
+<view class="chats">
+  <view class="topbar">
+    <text class="title">消息</text>
+    <text class="remind" bindtap="onSendReminder">发提醒</text>
+  </view>
+  <view wx:if="{{!chats.length}}" class="empty">还没有相互关注的好友</view>
+  <view wx:for="{{chats}}" wx:key="peerOpenid"
+        class="row" bindtap="openChat"
+        data-peer="{{item.peerOpenid}}" data-nick="{{item.nickName}}">
+    <image class="avatar" src="{{item.avatarUrl}}" mode="aspectFill"></image>
+    <view class="mid">
+      <view class="row1">
+        <text class="nick">{{item.nickName}}</text>
+        <text wx:if="{{item.unread}}" class="badge">{{item.unread}}</text>
+      </view>
+      <text class="preview">{{item.preview}}</text>
+    </view>
+  </view>
+</view>

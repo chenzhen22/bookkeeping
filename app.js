@@ -1,7 +1,7 @@
 const { preloadAd, tryShowAd } = require('./utils/ad.js')
 
 App({
-  globalData: { userInfo: null, cloudInited: false, viewer: null },
+  globalData: { userInfo: null, cloudInited: false, viewer: null, reminderAsked: false },
   onLaunch() {
     // 捕获未处理的 Promise 拒绝，把真实原因打到控制台
     if (wx.onUnhandledRejection) {

@@ -1,8 +1,8 @@
 .chat { display: flex; flex-direction: column; height: 100vh; background: #f3f6f9; }
 .stream { flex: 1; padding: 24rpx; }
 .msg { display: flex; margin: 16rpx 0; }
-.msg.out { justify-content: flex-end; }
-.msg.in { justify-content: flex-start; }
+.msg.out { justify-content: flex-end; margin-right: 32rpx; }
+.msg.in { justify-content: flex-start; margin-left: 32rpx; }
 .bubble { max-width: 70%; padding: 16rpx 24rpx; border-radius: 20rpx; font-size: 30rpx; word-break: break-all; }
 .msg.out .bubble { background: #3eb575; color: #fff; }
 .msg.in .bubble { background: #fff; color: #1f2d3d; }

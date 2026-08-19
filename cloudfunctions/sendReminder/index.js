@@ -24,12 +24,16 @@ exports.main = async (event) => {
     .where({ followerOpenid: peer, targetOpenid: OPENID, status: 'accepted' }).get()).data;
   if (!isMutual(outgoing, incoming, OPENID).length) return { ok: false, error: '非相互关注' };
 
+  // 取发送者昵称填入 name2（留言者）
+  const me = (await db.collection('users').where({ _openid: OPENID }).get()).data[0] || {};
+  const senderNick = me.nickName || '';
+
   try {
     const res = await cloud.openapi.subscribeMessage.send({
       touser: peer,
       templateId: REMINDER_TEMPLATE_ID,
       page: 'pages/chat/chat?peer=' + encodeURIComponent(peer),
-      data: buildReminderData(content || ''),
+      data: buildReminderData(content || '', senderNick),
       miniprogramState: 'developer', // 未发正式版时用 developer，发布后改 formal
     });
     if (res.errCode && res.errCode !== 0) {

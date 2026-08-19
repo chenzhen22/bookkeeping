@@ -35,14 +35,13 @@ exports.main = async (event) => {
       data: buildReminderData(content || '', senderNick),
     };
     const res = await cloud.openapi.subscribeMessage.send(payload);
-    return { ok: !(res && res.errCode && res.errCode !== 0), raw: res };
+    const errCode = res && res.errCode;
+    // 成功：errCode 为 0 / "0" / undefined（无异常即视为送达）
+    if (errCode === 0 || errCode === '0' || errCode === undefined || errCode === null) {
+      return { ok: true, raw: res };
+    }
+    return { ok: false, error: '发送失败(' + errCode + '): ' + (res.errMsg || ''), raw: res };
   } catch (e) {
-    return { ok: false, error: '发送异常', raw: { errCode: e && e.errCode, errMsg: e && e.errMsg, message: e && e.message, stack: e && e.stack } };
+    return { ok: false, error: '发送异常', raw: { errCode: e && e.errCode, errMsg: e && e.errMsg, message: e && e.message } };
   }
 };
-
-function mapSubErr(code) {
-  if (code === 43101) return '对方未授权或额度不足';
-  if (code === 40037) return '模板 ID 无效';
-  return '订阅消息发送失败(' + (code == null ? 'unknown' : code) + ')';
-}

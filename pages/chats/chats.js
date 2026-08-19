@@ -38,7 +38,7 @@ Page({
     app.globalData = app.globalData || {};
     app.globalData.reminderAsked = true;
     // 模板 ID 需与 sendReminder 云函数一致
-    const TPL = 'REPLACE_WITH_TEMPLATE_ID';
+    const TPL = 'FnxGv4vxREdYQgnXvr5AXLTC32c_2vsBpAOQAJoEgdc';
     if (TPL === 'REPLACE_WITH_TEMPLATE_ID') return;
     wx.requestSubscribeMessage({
       tmplIds: [TPL],

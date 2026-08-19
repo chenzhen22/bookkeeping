@@ -6,7 +6,7 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 
 // 在小程序管理后台创建「消息提醒」订阅消息模板后填入此 templateId
-const REMINDER_TEMPLATE_ID = 'REPLACE_WITH_TEMPLATE_ID';
+const REMINDER_TEMPLATE_ID = 'FnxGv4vxREdYQgnXvr5AXLTC32c_2vsBpAOQAJoEgdc';
 
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();

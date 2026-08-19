@@ -8,7 +8,23 @@ Page({
 
   onShow() {
     this.loadChats();
-    this.maybeRequestSubscribe();
+  },
+
+  // 必须由用户点击触发（requestSubscribeMessage 要求手势上下文）
+  onEnableReminder() {
+    const TPL = 'FnxGv4vxREdYQgnXvr5AXLTC32c_2vsBpAOQAJoEgdc';
+    wx.requestSubscribeMessage({
+      tmplIds: [TPL],
+      success: (res) => {
+        const st = res && res[TPL];
+        if (st === 'accept') wx.showToast({ title: '已开启接收提醒', icon: 'success' });
+        else wx.showToast({ title: '未开启', icon: 'none' });
+      },
+      fail: (err) => {
+        wx.showToast({ title: '开启失败', icon: 'none' });
+        console.warn('requestSubscribeMessage fail', err);
+      },
+    });
   },
 
   async loadChats() {
@@ -29,22 +45,6 @@ Page({
       chats.sort((a, b) => (b.ts || 0) - (a.ts || 0));
       this.setData({ chats });
     } catch (e) { /* 静默 */ }
-  },
-
-  // 首次进入引导授权「接收消息提醒」（积累订阅配额，平台限制）
-  maybeRequestSubscribe() {
-    if (app.globalData && app.globalData.reminderAsked) return;
-    if (!wx.requestSubscribeMessage) return;
-    app.globalData = app.globalData || {};
-    app.globalData.reminderAsked = true;
-    // 模板 ID 需与 sendReminder 云函数一致
-    const TPL = 'FnxGv4vxREdYQgnXvr5AXLTC32c_2vsBpAOQAJoEgdc';
-    if (TPL === 'REPLACE_WITH_TEMPLATE_ID') return;
-    wx.requestSubscribeMessage({
-      tmplIds: [TPL],
-      success: () => {},
-      fail: () => {},
-    });
   },
 
   openChat(e) {

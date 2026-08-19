@@ -1,7 +1,10 @@
 <view class="chats">
   <view class="topbar">
     <text class="title">消息</text>
-    <text class="remind" bindtap="onSendReminder">发提醒</text>
+    <view class="actions">
+      <text class="remind" bindtap="onEnableReminder">开启接收提醒</text>
+      <text class="remind" bindtap="onSendReminder">发提醒</text>
+    </view>
   </view>
   <view wx:if="{{!chats.length}}" class="empty">还没有相互关注的好友</view>
   <view wx:for="{{chats}}" wx:key="peerOpenid"

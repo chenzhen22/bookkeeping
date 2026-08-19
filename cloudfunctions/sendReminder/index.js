@@ -30,15 +30,15 @@ exports.main = async (event) => {
       templateId: REMINDER_TEMPLATE_ID,
       page: 'pages/chat/chat?peer=' + encodeURIComponent(peer),
       data: buildReminderData(content || ''),
-      miniprogramState: 'formal',
+      miniprogramState: 'developer', // 未发正式版时用 developer，发布后改 formal
     });
     if (res.errCode && res.errCode !== 0) {
-      return { ok: false, error: mapSubErr(res.errCode) };
+      return { ok: false, error: '发送失败(' + res.errCode + '): ' + (res.errMsg || '') };
     }
     return { ok: true };
   } catch (e) {
     const code = e && e.errCode;
-    return { ok: false, error: mapSubErr(code) };
+    return { ok: false, error: '发送异常(' + code + '): ' + ((e && e.errMsg) || (e && e.message) || JSON.stringify(e)) };
   }
 };
 

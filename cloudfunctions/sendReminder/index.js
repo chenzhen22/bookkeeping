@@ -29,20 +29,15 @@ exports.main = async (event) => {
   const senderNick = me.nickName || '';
 
   try {
-    const res = await cloud.openapi.subscribeMessage.send({
+    const payload = {
       touser: peer,
       templateId: REMINDER_TEMPLATE_ID,
-      page: 'pages/chat/chat?peer=' + encodeURIComponent(peer),
       data: buildReminderData(content || '', senderNick),
-      miniprogramState: 'developer', // 未发正式版时用 developer，发布后改 formal
-    });
-    if (res.errCode && res.errCode !== 0) {
-      return { ok: false, error: '发送失败(' + res.errCode + '): ' + (res.errMsg || '') };
-    }
-    return { ok: true };
+    };
+    const res = await cloud.openapi.subscribeMessage.send(payload);
+    return { ok: !(res && res.errCode && res.errCode !== 0), raw: res };
   } catch (e) {
-    const code = e && e.errCode;
-    return { ok: false, error: '发送异常(' + code + '): ' + ((e && e.errMsg) || (e && e.message) || JSON.stringify(e)) };
+    return { ok: false, error: '发送异常', raw: { errCode: e && e.errCode, errMsg: e && e.errMsg, message: e && e.message, stack: e && e.stack } };
   }
 };
 

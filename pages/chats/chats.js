@@ -1,6 +1,7 @@
 // pages/chats/chats.js
 const { listChats, sendReminder } = require('../../utils/db.js');
 const { lastPreview } = require('../../utils/chat-store.js');
+const { refreshMsgBadge } = require('../../utils/msg-badge.js');
 const app = getApp();
 
 Page({
@@ -8,6 +9,7 @@ Page({
 
   onShow() {
     this.loadChats();
+    refreshMsgBadge();
   },
 
   // 必须由用户点击触发（requestSubscribeMessage 要求手势上下文）

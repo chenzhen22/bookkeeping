@@ -2,6 +2,7 @@ const { getStats } = require('../../utils/db.js');
 const { formatYuan } = require('../../utils/format.js');
 const { startOfDay } = require('../../utils/date.js');
 const { BUILTIN_CATEGORIES } = require('../../constants/categories.js');
+const { refreshMsgBadge } = require('../../utils/msg-badge.js');
 const app = getApp();
 const catMeta = {};
 BUILTIN_CATEGORIES.forEach(c => { catMeta[c.key] = c; });
@@ -24,7 +25,7 @@ Page({
     viewer: null            // null=看自己
   },
   onLoad() { this.applyViewer(); this.refresh().catch(() => {}); },
-  onShow() { this.applyViewer(); this.refresh().catch(() => {}); },
+  onShow() { this.applyViewer(); this.refresh().catch(() => {}); refreshMsgBadge(); },
   applyViewer() {
     const v = app.globalData.viewer || null;
     this.setData({ viewer: v });

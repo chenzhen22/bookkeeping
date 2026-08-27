@@ -3,6 +3,7 @@ const { sendMessage, pullMessages } = require('../../utils/db.js');
 const { appendMessage, deleteMessage, clearConversation } = require('../../utils/chat-store.js');
 const { createRecorder, uploadVoice, playVoice } = require('../../utils/voice.js');
 const { EMOJIS } = require('../../utils/emoji.js');
+const { refreshMsgBadge } = require('../../utils/msg-badge.js');
 
 Page({
   data: {
@@ -45,6 +46,7 @@ Page({
         list = appendMessage(list, { id: m.id, dir: 'in', type: m.type, content: m.content, voiceFileID: m.voiceFileID, duration: m.duration, ts: m.ts });
       });
       this.saveLocal(list);
+      refreshMsgBadge(); // 拉取后云端已投递删除，未读角标同步更新
     } catch (e) { /* 静默 */ }
   },
 

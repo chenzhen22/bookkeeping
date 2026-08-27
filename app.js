@@ -1,4 +1,5 @@
 const { preloadAd, tryShowAd } = require('./utils/ad.js')
+const { refreshMsgBadge } = require('./utils/msg-badge.js')
 
 App({
   globalData: { userInfo: null, cloudInited: false, viewer: null, reminderAsked: false },
@@ -29,6 +30,7 @@ App({
       fail: () => console.warn('login 失败')
     });
     preloadAd(); // 预加载激励视频广告，失败静默
+    refreshMsgBadge(); // 启动即刷一次「消息」未读角标
   },
   onShow() {
     tryShowAd().catch(() => {}); // 冷启动 + 后台返回都触发；今日已看则跳过

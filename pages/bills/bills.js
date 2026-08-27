@@ -2,6 +2,7 @@ const { getBillsRange, saveBill, deleteBill } = require('../../utils/db.js');
 const { getMonthRange, shiftMonth } = require('../../utils/date.js');
 const { formatYuan, formatMonthLabel } = require('../../utils/format.js');
 const { BUILTIN_CATEGORIES } = require('../../constants/categories.js');
+const { refreshMsgBadge } = require('../../utils/msg-badge.js');
 const app = getApp();
 
 const catMeta = {};
@@ -25,6 +26,7 @@ Page({
   onShow() {
     this.applyViewer();
     this.refresh().catch(() => {});
+    refreshMsgBadge();
   },
   applyViewer() {
     const v = app.globalData.viewer || null;

@@ -1,5 +1,6 @@
 const { callCloud, shareQr, requestFollow, listFollows, approveFollow, rejectFollow, setAlias, unfollow, setAllowFollow } = require('../../utils/db.js');
 const { parseFollowPayload } = require('../../utils/qr.js');
+const { refreshMsgBadge } = require('../../utils/msg-badge.js');
 const app = getApp();
 
 Page({
@@ -20,6 +21,7 @@ Page({
     this.loadUser();
     this.loadCats();
     this.loadFollows();
+    refreshMsgBadge();
   },
 
   async loadUser() {

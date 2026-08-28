@@ -1,6 +1,7 @@
 // pages/chats/chats.js
 const { listChats, sendReminder } = require('../../utils/db.js');
 const { lastPreview } = require('../../utils/chat-store.js');
+const { formatChatTime } = require('../../utils/chat-time.js');
 const { refreshMsgBadge } = require('../../utils/msg-badge.js');
 const app = getApp();
 
@@ -42,6 +43,7 @@ Page({
           unread: c.unread,
           preview: lastPreview(local) || '点击开始聊天',
           ts: local.length ? local[local.length - 1].ts : 0,
+          timeLabel: local.length ? formatChatTime(local[local.length - 1].ts) : '',
         };
       });
       chats.sort((a, b) => (b.ts || 0) - (a.ts || 0));

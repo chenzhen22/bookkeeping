@@ -18,5 +18,6 @@
       </view>
       <text class="preview">{{item.preview}}</text>
     </view>
+    <text class="time">{{item.timeLabel}}</text>
   </view>
 </view>

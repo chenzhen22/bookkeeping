@@ -10,4 +10,5 @@
 .row1 { display: flex; align-items: center; }
 .nick { font-size: 30rpx; color: #1f2d3d; }
 .badge { margin-left: 16rpx; background: #f5455c; color: #fff; font-size: 22rpx; border-radius: 20rpx; padding: 2rpx 14rpx; }
+.time { margin-left: 12rpx; font-size: 22rpx; color: #9aa5b1; align-self: flex-start; flex-shrink: 0; }
 .preview { display: block; margin-top: 8rpx; font-size: 26rpx; color: #9aa5b1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

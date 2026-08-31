@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { formatChatTime, formatClockTime } = require('../utils/chat-time.js');
+const { formatChatTime, formatClockTime, formatDateKey, buildChatDisplay } = require('../utils/chat-time.js');
 
 // 固定 now = 2026-08-11 15:00（周二），保证测试确定性；生产调用不传 now
 const NOW = new Date(2026, 7, 11, 15, 0).getTime();
@@ -45,4 +45,41 @@ test('formatClockTime 精确到秒 HH:mm:ss', () => {
 test('formatClockTime 无效 ts 返回空串', () => {
   assert.strictEqual(formatClockTime(0), '');
   assert.strictEqual(formatClockTime(null), '');
+});
+
+test('formatDateKey 输出 YYYY-MM-DD', () => {
+  assert.strictEqual(formatDateKey(new Date(2026, 7, 21, 9, 0).getTime()), '2026-08-21');
+  assert.strictEqual(formatDateKey(new Date(2026, 0, 5, 23, 59).getTime()), '2026-01-05');
+});
+
+test('buildChatDisplay 按日打 showDate 标记：每天第一条显示日期', () => {
+  const list = [
+    { id: 'a', ts: new Date(2026, 7, 21, 9, 0).getTime(), type: 'text', content: '早' },
+    { id: 'b', ts: new Date(2026, 7, 21, 10, 0).getTime(), type: 'text', content: '中' },
+    { id: 'c', ts: new Date(2026, 7, 22, 9, 0).getTime(), type: 'text', content: '次日' },
+  ];
+  const out = buildChatDisplay(list);
+  assert.strictEqual(out.length, 3);
+  assert.strictEqual(out[0].showDate, true);
+  assert.strictEqual(out[0].dateLabel, '2026-08-21');
+  assert.strictEqual(out[1].showDate, false);
+  assert.strictEqual(out[1].dateLabel, '');
+  assert.strictEqual(out[2].showDate, true);
+  assert.strictEqual(out[2].dateLabel, '2026-08-22');
+});
+
+test('buildChatDisplay 补 timeLabel 与 voice 兜底', () => {
+  const out = buildChatDisplay([
+    { id: 'a', ts: new Date(2026, 7, 21, 9, 5, 7).getTime(), type: 'text', content: 'hi' },
+    { id: 'b', ts: 0, type: 'voice', voiceFileID: 'cloud://x' },
+  ]);
+  assert.strictEqual(out[0].timeLabel, '09:05:07');
+  assert.strictEqual(out[0].display, 'hi');
+  assert.strictEqual(out[1].timeLabel, '');
+  assert.strictEqual(out[1].display, '[语音]');
+  assert.strictEqual(out[1].showDate, false);
+});
+
+test('buildChatDisplay 空列表返回空数组', () => {
+  assert.deepStrictEqual(buildChatDisplay([]), []);
 });

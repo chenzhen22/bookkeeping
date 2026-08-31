@@ -1,18 +1,9 @@
 // pages/chat/chat.js
 const { sendMessage, pullMessages } = require('../../utils/db.js');
 const { appendMessage, deleteMessage, clearConversation } = require('../../utils/chat-store.js');
-const { formatClockTime } = require('../../utils/chat-time.js');
+const { buildChatDisplay } = require('../../utils/chat-time.js');
 const { EMOJIS } = require('../../utils/emoji.js');
 const { refreshMsgBadge } = require('../../utils/msg-badge.js');
-
-// 给每条消息补 HH:mm:ss 时间标签（语音功能已移除，历史语音消息显示为 [语音] 文本）
-function decorate(list) {
-  return (list || []).map(m => ({
-    ...m,
-    timeLabel: m.ts ? formatClockTime(m.ts) : '',
-    display: m.type === 'voice' ? '[语音]' : (m.content || ''),
-  }));
-}
 
 Page({
   data: {
@@ -34,12 +25,12 @@ Page({
 
   loadLocal() {
     const list = wx.getStorageSync('chat:' + this.data.peer) || [];
-    this.setData({ messages: decorate(list) });
+    this.setData({ messages: buildChatDisplay(list) });
   },
 
   saveLocal(list) {
     wx.setStorageSync('chat:' + this.data.peer, list);
-    this.setData({ messages: decorate(list) });
+    this.setData({ messages: buildChatDisplay(list) });
   },
 
   async pull() {

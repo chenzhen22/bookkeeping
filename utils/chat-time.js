@@ -34,4 +34,30 @@ function formatClockTime(ts) {
   return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
 }
 
-module.exports = { formatChatTime, formatClockTime };
+// 日期分隔条标签：YYYY-MM-DD（按本地时区）
+function formatDateKey(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+
+// 聊天页展示装饰：给每条消息补 timeLabel(精确到秒)、display(voice→[语音])、
+// dateLabel + showDate(每天第一条消息上方显示日期分隔条)
+function buildChatDisplay(list) {
+  let lastKey = '';
+  return (list || []).map(m => {
+    const key = m && m.ts ? formatDateKey(m.ts) : '';
+    const showDate = !!key && key !== lastKey;
+    lastKey = key;
+    return {
+      ...m,
+      timeLabel: m && m.ts ? formatClockTime(m.ts) : '',
+      display: m && m.type === 'voice' ? '[语音]' : (m && m.content) || '',
+      dateKey: key,
+      dateLabel: showDate ? key : '',
+      showDate,
+    };
+  });
+}
+
+module.exports = { formatChatTime, formatClockTime, formatDateKey, buildChatDisplay };

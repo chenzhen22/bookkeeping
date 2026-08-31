@@ -13,10 +13,10 @@ test('emoji 合法', () => {
   assert.strictEqual(r.ok, true);
 });
 
-test('voice 合法', () => {
+test('voice 已移除：不接受 voice 类型', () => {
   const r = validateMessage({ peer: 'p', type: 'voice', voiceFileID: 'cloud://x', duration: 5 });
-  assert.strictEqual(r.ok, true);
-  assert.strictEqual(r.data.voiceFileID, 'cloud://x');
+  assert.strictEqual(r.ok, false);
+  assert.match(r.error, /type/);
 });
 
 test('缺 peer', () => {
@@ -42,16 +42,4 @@ test('text 空内容不通过', () => {
   const r = validateMessage({ peer: 'p', type: 'text', content: '' });
   assert.strictEqual(r.ok, false);
   assert.match(r.error, /内容/);
-});
-
-test('voice 缺 fileID 不通过', () => {
-  const r = validateMessage({ peer: 'p', type: 'voice', duration: 5 });
-  assert.strictEqual(r.ok, false);
-  assert.match(r.error, /voice/);
-});
-
-test('voice duration 超限不通过', () => {
-  const r = validateMessage({ peer: 'p', type: 'voice', voiceFileID: 'cloud://x', duration: 61 });
-  assert.strictEqual(r.ok, false);
-  assert.match(r.error, /时长/);
 });

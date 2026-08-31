@@ -25,7 +25,6 @@ exports.main = async (event) => {
 
   const messages = res.data.map(m => ({
     id: m._id, type: m.type, content: m.content || '',
-    voiceFileID: m.voiceFileID || '', duration: m.duration || 0,
     ts: m.sentAt ? new Date(m.sentAt).getTime() : Date.now(),
   }));
 

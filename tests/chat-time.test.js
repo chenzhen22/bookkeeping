@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { formatChatTime } = require('../utils/chat-time.js');
+const { formatChatTime, formatClockTime } = require('../utils/chat-time.js');
 
 // 固定 now = 2026-08-11 15:00（周二），保证测试确定性；生产调用不传 now
 const NOW = new Date(2026, 7, 11, 15, 0).getTime();
@@ -35,4 +35,14 @@ test('formatChatTime 跨年显示 YYYY年M月D日', () => {
 test('formatChatTime 无效 ts 返回空串', () => {
   assert.strictEqual(formatChatTime(0, NOW), '');
   assert.strictEqual(formatChatTime(null, NOW), '');
+});
+
+test('formatClockTime 精确到秒 HH:mm:ss', () => {
+  assert.strictEqual(formatClockTime(new Date(2026, 7, 11, 9, 5, 7).getTime()), '09:05:07');
+  assert.strictEqual(formatClockTime(new Date(2026, 7, 11, 23, 59, 59).getTime()), '23:59:59');
+});
+
+test('formatClockTime 无效 ts 返回空串', () => {
+  assert.strictEqual(formatClockTime(0), '');
+  assert.strictEqual(formatClockTime(null), '');
 });

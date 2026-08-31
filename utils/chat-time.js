@@ -27,4 +27,11 @@ function formatChatTime(ts, nowMs) {
   return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日';
 }
 
-module.exports = { formatChatTime };
+// 聊天页每条消息的时间：精确到秒 HH:mm:ss
+function formatClockTime(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+}
+
+module.exports = { formatChatTime, formatClockTime };

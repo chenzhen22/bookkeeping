@@ -9,7 +9,7 @@
 .bubble { padding: 16rpx 24rpx; border-radius: 20rpx; font-size: 30rpx; word-break: break-all; }
 .msg.out .bubble { background: #3eb575; color: #fff; }
 .msg.in .bubble { background: #fff; color: #1f2d3d; }
-.time { margin-top: 6rpx; font-size: 20rpx; color: #9aa5b1; }
+.time { margin-bottom: 6rpx; font-size: 20rpx; color: #9aa5b1; }
 .emoji-panel { display: flex; flex-wrap: wrap; background: #fff; padding: 16rpx; border-top: 1rpx solid #f0f2f5; }
 .emoji-cell { width: 12.5%; text-align: center; padding: 20rpx 0; font-size: 44rpx; }
 .input-bar { display: flex; align-items: center; padding: 16rpx 24rpx; background: #fff; border-top: 1rpx solid #f0f2f5; }

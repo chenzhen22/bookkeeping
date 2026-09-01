@@ -1,5 +1,6 @@
 <view class="chat">
-  <scroll-view class="stream" scroll-y scroll-into-view="bottom" scroll-with-animation>
+  <scroll-view class="stream" scroll-y scroll-into-view="{{toView}}" scroll-with-animation>
+    <view wx:if="{{hasMore}}" class="load-more" bindtap="loadMore">加载更多</view>
     <view wx:for="{{messages}}" wx:key="id">
       <view wx:if="{{item.showDate}}" class="date-divider">{{item.dateLabel}}</view>
       <view class="msg {{item.dir}}" id="{{item.id}}">

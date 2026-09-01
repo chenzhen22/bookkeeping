@@ -60,4 +60,11 @@ function buildChatDisplay(list) {
   });
 }
 
-module.exports = { formatChatTime, formatClockTime, formatDateKey, buildChatDisplay };
+// 分页：取最后 N 条（最近的消息），并返回 hasMore 标记
+function paginateMessages(all, count) {
+  const total = (all || []).length;
+  const visible = Math.min(Math.max(0, count), total);
+  return { messages: all.slice(total - visible), hasMore: visible < total };
+}
+
+module.exports = { formatChatTime, formatClockTime, formatDateKey, buildChatDisplay, paginateMessages };

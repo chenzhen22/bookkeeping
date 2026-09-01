@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { formatChatTime, formatClockTime, formatDateKey, buildChatDisplay } = require('../utils/chat-time.js');
+const { formatChatTime, formatClockTime, formatDateKey, buildChatDisplay, paginateMessages } = require('../utils/chat-time.js');
 
 // 固定 now = 2026-08-11 15:00（周二），保证测试确定性；生产调用不传 now
 const NOW = new Date(2026, 7, 11, 15, 0).getTime();
@@ -82,4 +82,24 @@ test('buildChatDisplay 补 timeLabel 与 voice 兜底', () => {
 
 test('buildChatDisplay 空列表返回空数组', () => {
   assert.deepStrictEqual(buildChatDisplay([]), []);
+});
+
+test('paginateMessages 取最后 N 条并标记 hasMore', () => {
+  const all = Array.from({ length: 30 }, (_, i) => ({ id: 'm' + i, ts: i, type: 'text', content: 'x' }));
+  const p = paginateMessages(all, 15);
+  assert.strictEqual(p.messages.length, 15);
+  assert.strictEqual(p.messages[0].id, 'm15');
+  assert.strictEqual(p.messages[14].id, 'm29');
+  assert.strictEqual(p.hasMore, true);
+  // 再取 15 → 全部 30，无更多
+  const p2 = paginateMessages(all, 30);
+  assert.strictEqual(p2.messages.length, 30);
+  assert.strictEqual(p2.hasMore, false);
+});
+
+test('paginateMessages 数量不足时返回全部', () => {
+  const all = [{ id: 'a' }, { id: 'b' }];
+  const p = paginateMessages(all, 15);
+  assert.strictEqual(p.messages.length, 2);
+  assert.strictEqual(p.hasMore, false);
 });

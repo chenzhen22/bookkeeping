@@ -1,16 +1,21 @@
 // pages/chat/chat.js
 const { sendMessage, pullMessages } = require('../../utils/db.js');
 const { appendMessage, deleteMessage, clearConversation } = require('../../utils/chat-store.js');
-const { buildChatDisplay } = require('../../utils/chat-time.js');
+const { buildChatDisplay, paginateMessages } = require('../../utils/chat-time.js');
 const { EMOJIS } = require('../../utils/emoji.js');
 const { refreshMsgBadge } = require('../../utils/msg-badge.js');
+
+const PAGE = 15; // 每页条数
 
 Page({
   data: {
     peer: '', nick: '微信用户',
-    messages: [],
+    messages: [],            // 当前可见的切片（最近 visibleCount 条）
     inputText: '', emojiOpen: false,
     emojis: EMOJIS,
+    visibleCount: PAGE,      // 已展示条数
+    hasMore: false,          // 上方是否还有更早的消息
+    toView: 'bottom',        // scroll-into-view 目标
   },
 
   onLoad(q) {
@@ -23,14 +28,41 @@ Page({
 
   onShow() { this.pull(); },
 
+  // 由全量装饰列表刷新可见切片
+  applyVisible(scrollBottom) {
+    const all = this.allMessages || [];
+    const { messages, hasMore } = paginateMessages(all, this.data.visibleCount);
+    const patch = { messages, hasMore };
+    if (scrollBottom) {
+      patch.toView = '';
+    }
+    this.setData(patch, () => {
+      if (scrollBottom) this.setData({ toView: 'bottom' });
+    });
+  },
+
   loadLocal() {
     const list = wx.getStorageSync('chat:' + this.data.peer) || [];
-    this.setData({ messages: buildChatDisplay(list) });
+    this.allMessages = buildChatDisplay(list);
+    this.setData({ visibleCount: PAGE });
+    this.applyVisible(true); // 自动滚到最底部
   },
 
   saveLocal(list) {
     wx.setStorageSync('chat:' + this.data.peer, list);
-    this.setData({ messages: buildChatDisplay(list) });
+    this.allMessages = buildChatDisplay(list);
+    this.applyVisible(true); // 新消息到达/发出，滚到底
+  },
+
+  // 点击「加载更多」：往上再拉一页，并锚定在原顶部消息不动
+  loadMore() {
+    if (!this.data.hasMore) return;
+    const anchorId = (this.data.messages[0] && this.data.messages[0].id) || '';
+    const count = Math.min(this.data.visibleCount + PAGE, (this.allMessages || []).length);
+    this.setData({ visibleCount: count, toView: '' }, () => {
+      this.applyVisible(false);
+      if (anchorId) this.setData({ toView: anchorId });
+    });
   },
 
   async pull() {

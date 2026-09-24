@@ -10,22 +10,25 @@ exports.main = async () => {
   let buffer;
   try {
     const res = await cloud.openapi.wxacode.getUnlimited({
+      scene: 'from=poster',   // 必填参数（≤32 可见字符），账单页会忽略该 query
       width: 430,
       envVersion: 'release',
       checkPath: false
     });
     buffer = res && res.buffer;
   } catch (e) {
+    console.error('[wxacode] release 版失败：', e.errCode || '', e.errMsg || e.message || e);
     try {
       const res = await cloud.openapi.wxacode.getUnlimited({
+        scene: 'from=poster',
         width: 430,
         envVersion: 'trial',
         checkPath: false
       });
       buffer = res && res.buffer;
     } catch (e2) {
-      console.error('[wxacode] getUnlimited 失败', e2);
-      return { ok: false, error: '获取小程序码失败' };
+      console.error('[wxacode] trial 版也失败：', e2.errCode || '', e2.errMsg || e2.message || e2);
+      return { ok: false, error: '获取小程序码失败:' + (e2.errMsg || e2.message || '未知原因') };
     }
   }
   if (!buffer) return { ok: false, error: '获取小程序码失败' };

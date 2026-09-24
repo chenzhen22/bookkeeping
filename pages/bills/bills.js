@@ -20,9 +20,14 @@ Page({
     editBill: null,
     categories: BUILTIN_CATEGORIES,
     catMeta,
-    viewer: null           // null=看自己；{openid,nickName}=看被关注者
+    viewer: null,          // null=看自己；{openid,nickName}=看被关注者
+    showGuide: false       // 首访引导横幅（本地标记，只出现一次）
   },
-  onLoad() { this.applyViewer(); this.refresh().catch(() => {}); },
+  onLoad() {
+    this.applyViewer();
+    this.refresh().catch(() => {});
+    this.initGuide();
+  },
   onShow() {
     this.applyViewer();
     this.refresh().catch(() => {});
@@ -37,6 +42,31 @@ Page({
     app.globalData.viewer = null;
     this.applyViewer();
     this.refresh().catch(() => {});
+  },
+  // 首访引导：本地没打过标记就显示横幅，点「记第一笔」直达记账卡片
+  initGuide() {
+    try {
+      if (!wx.getStorageSync('bohe_guide_seen')) this.setData({ showGuide: true });
+    } catch (e) { console.error('[bills] initGuide', e); }
+  },
+  dismissGuide() {
+    this.setData({ showGuide: false });
+    try { wx.setStorageSync('bohe_guide_seen', 1); } catch (e) {}
+  },
+  guideStart() {
+    this.dismissGuide();
+    this.openCard();
+  },
+  // 转发给好友：带场景钩子，落地账单页（看他人时分享关注玩法）
+  onShareAppMessage() {
+    const { monthCount, monthLabel, viewer } = this.data;
+    if (viewer) return { title: `我用薄荷账看「${viewer.nickName}」的账单，好友间也能这样玩`, path: '/pages/bills/bills' };
+    if (monthCount > 0) return { title: `我${monthLabel}在薄荷账记了${monthCount}笔账，你也来试试`, path: '/pages/bills/bills' };
+    return { title: '薄荷账 · 清爽极简的随手记账', path: '/pages/bills/bills' };
+  },
+  // 分享到朋友圈
+  onShareTimeline() {
+    return { title: '薄荷账 · 清爽极简的随手记账', query: '' };
   },
   async refresh() {
     const v = this.data.viewer;

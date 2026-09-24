@@ -11,6 +11,16 @@
     <view class="m-btn muted" bindtap="nextMonth">下月 ›</view>
   </view>
 
+  <!-- 首访引导横幅：只出现一次，点「记第一笔」直达记账 -->
+  <view class="guide" wx:if="{{showGuide && !viewer}}">
+    <view class="g-body">
+      <view class="g-title">欢迎来到薄荷账</view>
+      <view class="g-sub">随手记一笔，30 秒管好你的支出</view>
+    </view>
+    <view class="g-cta" bindtap="guideStart">记第一笔</view>
+    <view class="g-close" catchtap="dismissGuide">✕</view>
+  </view>
+
   <view class="list">
     <block wx:for="{{groups}}" wx:key="dateLabel">
       <view class="grp-head">
@@ -23,7 +33,15 @@
           bind:edit="onItemEdit" bind:delete="onItemDelete"></bill-item>
       </view>
     </block>
-    <view class="empty muted" wx:if="{{groups.length===0}}">{{viewer ? '对方本月暂无记录' : '本月暂无记录，点右下角 + 记一笔'}}</view>
+    <view class="empty" wx:if="{{groups.length===0}}">
+      <block wx:if="{{!viewer}}">
+        <view class="empty-leaf">🌱</view>
+        <view class="empty-title">本月还没有记录</view>
+        <view class="empty-sub">随手记一笔，月底看清钱花哪儿了</view>
+        <view class="empty-cta" bindtap="openCard">＋ 记第一笔</view>
+      </block>
+      <view wx:else class="muted">对方本月暂无记录</view>
+    </view>
   </view>
 
   <view class="fab" bindtap="openCard" wx:if="{{!viewer}}">＋</view>

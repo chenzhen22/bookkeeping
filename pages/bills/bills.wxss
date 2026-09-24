@@ -10,6 +10,18 @@
 .grp-head { display: flex; justify-content: space-between; font-size: 12px; color: #9aa5b1; padding: 8px 4px; }
 .grp { overflow: hidden; margin-bottom: 10px; }
 .empty { text-align: center; padding: 40px 0; }
+.empty-leaf { font-size: 40px; margin-bottom: 8px; }
+.empty-title { font-size: 15px; font-weight: 600; color: #1a2b33; margin-bottom: 4px; }
+.empty-sub { font-size: 12px; color: #9aa5b1; margin-bottom: 16px; }
+.empty-cta { display: inline-block; background: #3eb575; color: #fff; font-size: 14px; font-weight: 600; padding: 10px 28px; border-radius: 22px; box-shadow: 0 4px 12px rgba(62,181,117,.35); }
+
+/* 首访引导横幅 */
+.guide { position: relative; display: flex; align-items: center; margin: 10px 16px 0; padding: 12px 14px; background: #fff; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.g-body { flex: 1; min-width: 0; }
+.g-title { font-size: 14px; font-weight: 600; color: #1a2b33; }
+.g-sub { font-size: 12px; color: #9aa5b1; margin-top: 2px; }
+.g-cta { background: #3eb575; color: #fff; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 18px; margin-right: 22px; }
+.g-close { position: absolute; right: 10px; top: 6px; font-size: 14px; color: #cfd6dd; padding: 4px; }
 .fab { position: fixed; right: 20px; bottom: 90px; width: 56px; height: 56px; border-radius: 50%; background: #3eb575; color: #fff; font-size: 30px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(62,181,117,.45); z-index: 50; }
 
 /* 查看他人账单时底部条 */

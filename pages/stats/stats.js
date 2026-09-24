@@ -135,5 +135,18 @@ Page({
     }
     if (this.data.range === 'month') return `${d.getFullYear()}年${d.getMonth() + 1}月`;
     return `${d.getFullYear()}年`;
+  },
+  // 转发给好友：月视图有数据时用金额做钩子（用户主动分享才触发）
+  onShareAppMessage() {
+    const { totalCents, totalLabel, dateLabel, range, viewer } = this.data;
+    if (viewer) return { title: `我用薄荷账看「${viewer.nickName}」的账单，好友间也能这样玩`, path: '/pages/stats/stats' };
+    if (totalCents > 0 && range === 'month') {
+      return { title: `我${dateLabel}花了 ¥${totalLabel}，你猜哪类花最多？`, path: '/pages/stats/stats' };
+    }
+    return { title: '薄荷账 · 清爽极简的随手记账', path: '/pages/stats/stats' };
+  },
+  // 分享到朋友圈
+  onShareTimeline() {
+    return { title: '薄荷账 · 清爽极简的随手记账', query: '' };
   }
 });

@@ -40,8 +40,12 @@ const sendMessage = (payload) => callCloud('sendMessage', payload);
 const pullMessages = (peerOpenid) => callCloud('pullMessages', { peer: peerOpenid });
 const sendReminder = (peerOpenid, content) => callCloud('sendReminder', { peer: peerOpenid, content });
 
+const getStreak = () => callCloud('getStreak');
+const subscribeReminder = () => callCloud('subscribeReminder');
+
 module.exports = {
   callCloud, getBillsRange, getStats, saveBill, deleteBill,
   shareQr, wxacode, requestFollow, listFollows, approveFollow, rejectFollow, setAlias, unfollow, setAllowFollow,
   listChats, sendMessage, pullMessages, sendReminder,
+  getStreak, subscribeReminder,
 };

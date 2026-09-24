@@ -2,7 +2,7 @@
   <view class="hero">
     <view class="hero-sub">{{monthLabel}} · 支出{{viewer ? ' · ' + viewer.nickName : ''}}</view>
     <view class="hero-amt">¥ {{monthTotalLabel}}</view>
-    <view class="hero-foot">共 {{monthCount}} 笔</view>
+    <view class="hero-foot">共 {{monthCount}} 笔<text wx:if="{{streak>0 && !viewer}}"> · 🔥 连续记账 {{streak}} 天</text></view>
   </view>
 
   <view class="month-bar">

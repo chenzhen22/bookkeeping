@@ -1,4 +1,5 @@
-const { getBillsRange, saveBill, deleteBill } = require('../../utils/db.js');
+const { getBillsRange, saveBill, deleteBill, getStreak, subscribeReminder } = require('../../utils/db.js');
+const { TEMPLATE_ID } = require('../../constants/subscribe.js');
 const { getMonthRange, shiftMonth } = require('../../utils/date.js');
 const { formatYuan, formatMonthLabel } = require('../../utils/format.js');
 const { BUILTIN_CATEGORIES } = require('../../constants/categories.js');
@@ -21,7 +22,9 @@ Page({
     categories: BUILTIN_CATEGORIES,
     catMeta,
     viewer: null,          // null=看自己；{openid,nickName}=看被关注者
-    showGuide: false       // 首访引导横幅（本地标记，只出现一次）
+    showGuide: false,      // 首访引导横幅（本地标记，只出现一次）
+    streak: 0,             // 连续记账天数（getStreak）
+    remindQuota: 0         // 剩余每日提醒推送额度（订阅授权次数）
   },
   onLoad() {
     this.applyViewer();
@@ -31,7 +34,36 @@ Page({
   onShow() {
     this.applyViewer();
     this.refresh().catch(() => {});
+    this.loadStreak();
     refreshMsgBadge();
+  },
+  async loadStreak() {
+    if (this.data.viewer) return;
+    try {
+      const r = await getStreak();
+      if (r && r.ok) this.setData({ streak: r.streak || 0, remindQuota: r.remindQuota || 0 });
+    } catch (e) { console.error('[bills] getStreak', e); }
+  },
+  // 记账成功后择机请求订阅授权：3 天最多问一次、还有额度时不问、看他人时不问
+  maybeAskSubscribe() {
+    if (this.data.viewer) return;
+    try {
+      const now = Date.now();
+      const last = wx.getStorageSync('bohe_ask_remind_at') || 0;
+      if (now - last < 3 * 86400000) return;
+      if ((this.data.remindQuota || 0) > 0) return;
+      wx.setStorageSync('bohe_ask_remind_at', now);
+      wx.requestSubscribeMessage({
+        tmplIds: [TEMPLATE_ID],
+        success: (res) => {
+          if (res && res[TEMPLATE_ID] === 'accept') {
+            subscribeReminder().then(r => {
+              if (r && r.ok) this.setData({ remindQuota: r.remindQuota || 0 });
+            }).catch(() => {});
+          }
+        }
+      });
+    } catch (e) { console.error('[bills] maybeAskSubscribe', e); }
   },
   applyViewer() {
     const v = app.globalData.viewer || null;
@@ -128,6 +160,8 @@ Page({
         if (card) card.saveDone();
         this.refresh().catch(() => {});
       }
+      this.loadStreak();
+      this.maybeAskSubscribe();
     } catch (err) { wx.showToast({ title: '保存失败', icon: 'none' }); if (card) card.saveDone(); }
   },
   onItemEdit(e) {

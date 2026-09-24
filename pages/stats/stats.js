@@ -163,8 +163,9 @@ Page({
       wx.showShareImageMenu({
         path: snap.tempFilePath,
         fail: (err) => {
-          // 分享菜单不可用（低版本基础库）时降级保存到相册
-          if (err && /fail/.test(err.errMsg || '')) this.savePosterToAlbum(snap.tempFilePath);
+          const msg = (err && err.errMsg) || '';
+          // 用户主动取消分享不处理；仅低版本基础库不支持分享菜单时降级保存相册
+          if (/fail/.test(msg) && !/cancel/i.test(msg)) this.savePosterToAlbum(snap.tempFilePath);
         }
       });
     } catch (e) {
@@ -213,9 +214,15 @@ Page({
           node.height = H * dpr;
           const ctx = node.getContext('2d');
           ctx.scale(dpr, dpr);
-          this.paintPoster(ctx, W, H, d, rows, qrPath);
-          // 图片异步加载在 paintPoster 内部完成后再回调 resolve
+          // 必须先挂 resolve 再绘制：无码降级路径会在 paintPoster 内同步调 done()
           this._posterResolve = resolve;
+          try {
+            this.paintPoster(ctx, W, H, d, rows, qrPath);
+          } catch (e) {
+            console.error('[stats] paintPoster 异常', e);
+            this._posterResolve = null;
+            reject(e);
+          }
         });
     });
   },

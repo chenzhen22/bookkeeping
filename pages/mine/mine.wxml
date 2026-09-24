@@ -29,6 +29,9 @@
     <block wx:if="{{!followCollapsed}}">
       <view class="set-row" bindtap="openShare">分享我的二维码</view>
       <view class="set-row" bindtap="openScan">扫一扫，关注别人</view>
+      <button class="invite-btn" open-type="share">
+        <view class="set-row invite-row">邀请好友关注我（转发卡片）</view>
+      </button>
       <view class="set-row" bindtap="openFollows">
         我的关注<text class="badge" wx:if="{{incoming.length}}">{{incoming.length}}</text>
       </view>

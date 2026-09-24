@@ -3,6 +3,7 @@ const { formatYuan } = require('../../utils/format.js');
 const { startOfDay } = require('../../utils/date.js');
 const { BUILTIN_CATEGORIES } = require('../../constants/categories.js');
 const { refreshMsgBadge } = require('../../utils/msg-badge.js');
+const { track } = require('../../utils/track.js');
 const app = getApp();
 const catMeta = {};
 BUILTIN_CATEGORIES.forEach(c => { catMeta[c.key] = c; });
@@ -138,6 +139,7 @@ Page({
   },
   // 转发给好友：月视图有数据时用金额做钩子（用户主动分享才触发）
   onShareAppMessage() {
+    track('share_click', { page: 'stats' });
     const { totalCents, totalLabel, dateLabel, range, viewer } = this.data;
     if (viewer) return { title: `我用薄荷账看「${viewer.nickName}」的账单，好友间也能这样玩`, path: '/pages/stats/stats' };
     if (totalCents > 0 && range === 'month') {
@@ -166,6 +168,7 @@ Page({
       }
       wx.showShareImageMenu({
         path: snap.tempFilePath,
+        success: () => track('share_click', { page: 'poster' }),
         fail: (err) => {
           const msg = (err && err.errMsg) || '';
           // 用户主动取消分享不处理；仅低版本基础库不支持分享菜单时降级保存相册

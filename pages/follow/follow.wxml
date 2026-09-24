@@ -1,0 +1,27 @@
+<view class="page-bg">
+  <view class="wrap" wx:if="{{valid}}">
+    <view class="card invite">
+      <view class="logo">🌿</view>
+      <view class="title">{{inviterNick}} 邀请你关注 ta 的薄荷账</view>
+      <view class="sub">关注并经对方同意后，可以只读查看 ta 的账单与支出统计；相互关注还能聊天。</view>
+    </view>
+
+    <view class="card form">
+      <view class="label">先给自己起个薄荷账昵称</view>
+      <input class="nick" type="nickname" placeholder="点此获取微信昵称或手动输入"
+        value="{{nick}}" focus="{{nickFocus}}" bindinput="onNickInput" bindblur="saveNick"></input>
+      <view class="go {{state==='sent' ? 'done' : ''}}" bindtap="doFollow">
+        {{state === 'sent' ? '已发送，等对方同意' : (state === 'sending' ? '发送中…' : '关注 TA')}}
+      </view>
+      <view class="hint" wx:if="{{state==='sent'}}">对方同意后，可在「我的-我的关注」查看 ta 的账单</view>
+    </view>
+  </view>
+
+  <view class="wrap" wx:else>
+    <view class="card invite">
+      <view class="logo">🌿</view>
+      <view class="title">链接无效</view>
+      <view class="sub">邀请卡片已过期或不完整，请让好友重新分享给你。</view>
+    </view>
+  </view>
+</view>

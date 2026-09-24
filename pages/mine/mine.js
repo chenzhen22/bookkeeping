@@ -1,5 +1,6 @@
 const { callCloud, shareQr, requestFollow, listFollows, approveFollow, rejectFollow, setAlias, unfollow, setAllowFollow } = require('../../utils/db.js');
-const { parseFollowPayload } = require('../../utils/qr.js');
+const { parseFollowPayload, buildFollowPath } = require('../../utils/qr.js');
+const { track } = require('../../utils/track.js');
 const { refreshMsgBadge } = require('../../utils/msg-badge.js');
 const app = getApp();
 
@@ -34,10 +35,26 @@ Page({
       const r = await callCloud('login');
       if (r && r.user) {
         app.globalData.userInfo = r.user;
+        if (r.openid) app.globalData.myOpenid = r.openid;
         this.setData({ user: r.user });
         this._maybeFocusNick();
       }
     } catch (e) { /* 静默：未授权不阻断 */ }
+  },
+
+  // 邀请好友关注我：转发分享卡片直达关注确认页
+  onShareAppMessage() {
+    track('share_click', { page: 'mine' });
+    const u = app.globalData.userInfo || {};
+    const myOpenid = app.globalData.myOpenid || u._openid || '';
+    const path = myOpenid ? buildFollowPath(myOpenid, u.nickName || '') : null;
+    if (path) {
+      return {
+        title: u.nickName ? `${u.nickName} 邀你来看 ta 的记账日常` : '我在用薄荷账记账，一起来吧',
+        path
+      };
+    }
+    return { title: '薄荷账 · 清爽极简的随手记账', path: '/pages/mine/mine' };
   },
 
   _maybeFocusNick() {

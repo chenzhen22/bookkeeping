@@ -4,6 +4,7 @@ const { getMonthRange, shiftMonth } = require('../../utils/date.js');
 const { formatYuan, formatMonthLabel } = require('../../utils/format.js');
 const { BUILTIN_CATEGORIES } = require('../../constants/categories.js');
 const { refreshMsgBadge } = require('../../utils/msg-badge.js');
+const { track } = require('../../utils/track.js');
 const app = getApp();
 
 const catMeta = {};
@@ -44,6 +45,14 @@ Page({
       if (r && r.ok) this.setData({ streak: r.streak || 0, remindQuota: r.remindQuota || 0 });
     } catch (e) { console.error('[bills] getStreak', e); }
   },
+  // 新用户激活埋点：本机首次记账成功只报一次
+  markFirstBill() {
+    try {
+      if (wx.getStorageSync('bohe_tracked_first_bill')) return;
+      wx.setStorageSync('bohe_tracked_first_bill', 1);
+      track('first_bill_success');
+    } catch (e) { /* 静默 */ }
+  },
   // 记账成功后择机请求订阅授权：3 天最多问一次、还有额度时不问、看他人时不问
   maybeAskSubscribe() {
     if (this.data.viewer) return;
@@ -57,6 +66,7 @@ Page({
         tmplIds: [TEMPLATE_ID],
         success: (res) => {
           if (res && res[TEMPLATE_ID] === 'accept') {
+            track('reminder_subscribed');
             subscribeReminder().then(r => {
               if (r && r.ok) this.setData({ remindQuota: r.remindQuota || 0 });
             }).catch(() => {});
@@ -91,6 +101,7 @@ Page({
   },
   // 转发给好友：带场景钩子，落地账单页（看他人时分享关注玩法）
   onShareAppMessage() {
+    track('share_click', { page: 'bills' });
     const { monthCount, monthLabel, viewer } = this.data;
     if (viewer) return { title: `我用薄荷账看「${viewer.nickName}」的账单，好友间也能这样玩`, path: '/pages/bills/bills' };
     if (monthCount > 0) return { title: `我${monthLabel}在薄荷账记了${monthCount}笔账，你也来试试`, path: '/pages/bills/bills' };
@@ -161,6 +172,7 @@ Page({
         this.refresh().catch(() => {});
       }
       this.loadStreak();
+      this.markFirstBill();
       this.maybeAskSubscribe();
     } catch (err) { wx.showToast({ title: '保存失败', icon: 'none' }); if (card) card.saveDone(); }
   },

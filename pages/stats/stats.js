@@ -1,4 +1,4 @@
-const { getStats } = require('../../utils/db.js');
+const { getStats, wxacode } = require('../../utils/db.js');
 const { formatYuan } = require('../../utils/format.js');
 const { startOfDay } = require('../../utils/date.js');
 const { BUILTIN_CATEGORIES } = require('../../constants/categories.js');
@@ -148,5 +148,171 @@ Page({
   // 分享到朋友圈
   onShareTimeline() {
     return { title: '薄荷账 · 清爽极简的随手记账', query: '' };
+  },
+
+  // ===== 月报海报：Canvas 绘制 → 导出图片 → 分发 =====
+  async makePoster() {
+    if (this.data.viewer || this.data.range !== 'month' || !this.data.count) return;
+    wx.showLoading({ title: '生成海报…', mask: true });
+    try {
+      const qrPath = await this.getQrImagePath();
+      await this.drawPoster(qrPath);
+      const snap = await new Promise((resolve, reject) =>
+        wx.canvasToTempFilePath({ canvas: this._posterCanvas, success: resolve, fail: reject }));
+      wx.hideLoading();
+      wx.showShareImageMenu({
+        path: snap.tempFilePath,
+        fail: (err) => {
+          // 分享菜单不可用（低版本基础库）时降级保存到相册
+          if (err && /fail/.test(err.errMsg || '')) this.savePosterToAlbum(snap.tempFilePath);
+        }
+      });
+    } catch (e) {
+      wx.hideLoading();
+      console.error('[stats] makePoster', e);
+      wx.showToast({ title: '海报生成失败', icon: 'none' });
+    }
+  },
+  savePosterToAlbum(path) {
+    wx.saveImageToPhotosAlbum({
+      filePath: path,
+      success: () => wx.showToast({ title: '已保存到相册', icon: 'success' }),
+      fail: () => wx.showToast({ title: '未保存', icon: 'none' })
+    });
+  },
+  // 小程序码：云函数生成（带缓存），失败返回空串让海报退化为文字落款
+  async getQrImagePath() {
+    if (this._qrPath) return this._qrPath;
+    try {
+      const r = await wxacode();
+      if (!r || !r.ok || !r.fileID) return '';
+      const dl = await new Promise((resolve, reject) =>
+        wx.cloud.downloadFile({ fileID: r.fileID, success: resolve, fail: reject }));
+      this._qrPath = dl.tempFilePath;
+      return this._qrPath;
+    } catch (e) {
+      console.error('[stats] 小程序码获取失败，海报用文字落款', e);
+      return '';
+    }
+  },
+  drawPoster(qrPath) {
+    const W = 600, H = 1000;
+    const d = this.data;
+    const rows = (d.legend || []).slice(0, 5); // 支出构成只取前 5 类
+    return new Promise((resolve, reject) => {
+      wx.createSelectorQuery()
+        .select('#posterCanvas')
+        .fields({ node: true })
+        .exec(res => {
+          const node = res && res[0] && res[0].node;
+          if (!node) { reject(new Error('canvas 节点未找到')); return; }
+          this._posterCanvas = node;
+          const win = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
+          const dpr = (win && win.pixelRatio) || 2;
+          node.width = W * dpr;
+          node.height = H * dpr;
+          const ctx = node.getContext('2d');
+          ctx.scale(dpr, dpr);
+          this.paintPoster(ctx, W, H, d, rows, qrPath);
+          // 图片异步加载在 paintPoster 内部完成后再回调 resolve
+          this._posterResolve = resolve;
+        });
+    });
+  },
+  paintPoster(ctx, W, H, d, rows, qrPath) {
+    const done = () => { if (this._posterResolve) { this._posterResolve(); this._posterResolve = null; } };
+    // 背景
+    ctx.fillStyle = '#f3f6f9';
+    ctx.fillRect(0, 0, W, H);
+    // 顶部色块
+    ctx.fillStyle = '#3eb575';
+    ctx.fillRect(0, 0, W, 190);
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    ctx.font = '15px sans-serif';
+    ctx.fillText('薄荷账 · 月度支出报告', 40, 70);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.fillText(d.dateLabel || '', 40, 120);
+    // 白色主卡片
+    this.roundRect(ctx, 30, 220, 540, 540, 16);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    // 总支出
+    ctx.fillStyle = '#9aa5b1';
+    ctx.font = '14px sans-serif';
+    ctx.fillText('当期总支出', 60, 280);
+    ctx.fillStyle = '#1a2b33';
+    ctx.font = 'bold 44px sans-serif';
+    ctx.fillText('¥ ' + (d.totalLabel || '0.00'), 60, 336);
+    ctx.fillStyle = '#9aa5b1';
+    ctx.font = '14px sans-serif';
+    ctx.fillText(`共 ${d.count || 0} 笔`, 60, 372);
+    ctx.strokeStyle = '#f0f3f6';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(60, 398); ctx.lineTo(540, 398); ctx.stroke();
+    // 支出构成
+    ctx.fillStyle = '#1a2b33';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText('支出构成', 60, 436);
+    if (!rows.length) {
+      ctx.fillStyle = '#9aa5b1';
+      ctx.font = '13px sans-serif';
+      ctx.fillText('本期暂无分类数据', 60, 470);
+    }
+    rows.forEach((r, i) => {
+      const y = 474 + i * 52;
+      ctx.fillStyle = r.color;
+      ctx.fillRect(60, y - 11, 12, 12);
+      ctx.fillStyle = '#1a2b33';
+      ctx.font = '14px sans-serif';
+      ctx.fillText(r.name, 84, y);
+      ctx.fillStyle = '#9aa5b1';
+      ctx.textAlign = 'right';
+      ctx.fillText(`¥${r.amountLabel} · ${r.percent}%`, 540, y);
+      ctx.textAlign = 'left';
+      // 占比条
+      ctx.fillStyle = '#eef2f5';
+      ctx.fillRect(60, y + 12, 480, 6);
+      ctx.fillStyle = r.color;
+      ctx.fillRect(60, y + 12, Math.max(6, 480 * (r.percent / 100)), 6);
+    });
+    // 底部：小程序码或文字落款
+    if (qrPath) {
+      const img = this._posterCanvas.createImage();
+      img.onload = () => {
+        ctx.drawImage(img, 60, 796, 160, 160);
+        ctx.fillStyle = '#1a2b33';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.fillText('微信扫码，一起记账', 250, 862);
+        ctx.fillStyle = '#9aa5b1';
+        ctx.font = '13px sans-serif';
+        ctx.fillText('薄荷账 · 清爽极简的随手记账', 250, 892);
+        done();
+      };
+      img.onerror = () => {
+        this.paintPosterFallback(ctx, done);
+      };
+      img.src = qrPath;
+    } else {
+      this.paintPosterFallback(ctx, done);
+    }
+  },
+  paintPosterFallback(ctx, done) {
+    ctx.fillStyle = '#3eb575';
+    ctx.font = 'bold 30px sans-serif';
+    ctx.fillText('薄荷账', 60, 858);
+    ctx.fillStyle = '#9aa5b1';
+    ctx.font = '14px sans-serif';
+    ctx.fillText('清爽极简的随手记账', 60, 892);
+    done();
+  },
+  roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
   }
 });

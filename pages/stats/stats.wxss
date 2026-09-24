@@ -7,6 +7,11 @@
 .card { margin: 0 16px 12px; padding: 14px; }
 .total-card { background: #fff; }
 .total { font-size: 28px; font-weight: 700; color: #1a2b33; margin: 4px 0; }
+.total-foot { display: flex; justify-content: space-between; align-items: center; }
+.poster-link { font-size: 12px; color: #3eb575; font-weight: 600; padding: 4px 0; }
+
+/* 月报海报离屏画布（移出屏幕外，仅用于出图） */
+.poster-canvas { position: fixed; left: -9999px; top: 0; width: 600px; height: 1000px; }
 .sec-title { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
 .legend { margin-top: 10px; }
 .lg-row { display: flex; align-items: center; padding: 3px 0; font-size: 12px; }

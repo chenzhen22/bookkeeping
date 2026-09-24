@@ -14,7 +14,10 @@
   <view class="card total-card">
     <view class="muted">当期支出</view>
     <view class="total">¥ {{totalLabel}}</view>
-    <view class="muted">共 {{count}} 笔</view>
+    <view class="total-foot">
+      <view class="muted">共 {{count}} 笔</view>
+      <view class="poster-link" wx:if="{{range==='month' && !viewer && count>0}}" bindtap="makePoster">生成月报海报 ›</view>
+    </view>
   </view>
 
   <view class="card sec">
@@ -46,4 +49,7 @@
     <text class="vb-name">「{{viewer.nickName}}」的账单</text>
     <text class="vb-back" catchtap="backToMe">切回我 ›</text>
   </view>
+
+  <!-- 月报海报离屏画布：绘制后导出图片分享 -->
+  <canvas type="2d" id="posterCanvas" class="poster-canvas"></canvas>
 </view>

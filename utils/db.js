@@ -26,6 +26,7 @@ const saveBill = (payload) => callCloud('saveBill', payload);
 const deleteBill = (_id) => callCloud('deleteBill', { _id });
 
 const shareQr = () => callCloud('shareQr');
+const wxacode = () => callCloud('wxacode');
 const requestFollow = (targetOpenid) => callCloud('requestFollow', { targetOpenid });
 const listFollows = () => callCloud('listFollows');
 const approveFollow = (_id) => callCloud('approveFollow', { _id });
@@ -41,6 +42,6 @@ const sendReminder = (peerOpenid, content) => callCloud('sendReminder', { peer: 
 
 module.exports = {
   callCloud, getBillsRange, getStats, saveBill, deleteBill,
-  shareQr, requestFollow, listFollows, approveFollow, rejectFollow, setAlias, unfollow, setAllowFollow,
+  shareQr, wxacode, requestFollow, listFollows, approveFollow, rejectFollow, setAlias, unfollow, setAllowFollow,
   listChats, sendMessage, pullMessages, sendReminder,
 };

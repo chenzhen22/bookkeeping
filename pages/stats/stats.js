@@ -160,6 +160,10 @@ Page({
       const snap = await new Promise((resolve, reject) =>
         wx.canvasToTempFilePath({ canvas: this._posterCanvas, success: resolve, fail: reject }));
       wx.hideLoading();
+      if (!qrPath) {
+        // 码没拿到（云函数未部署/未授权 openapi）→ 仍出海报但提示原因
+        wx.showToast({ title: '小程序码获取失败，海报暂无码', icon: 'none', duration: 2500 });
+      }
       wx.showShareImageMenu({
         path: snap.tempFilePath,
         fail: (err) => {
@@ -186,7 +190,10 @@ Page({
     if (this._qrPath) return this._qrPath;
     try {
       const r = await wxacode();
-      if (!r || !r.ok || !r.fileID) return '';
+      if (!r || !r.ok || !r.fileID) {
+        console.error('[stats] wxacode 云函数返回失败：', r && r.error);
+        return '';
+      }
       const dl = await new Promise((resolve, reject) =>
         wx.cloud.downloadFile({ fileID: r.fileID, success: resolve, fail: reject }));
       this._qrPath = dl.tempFilePath;

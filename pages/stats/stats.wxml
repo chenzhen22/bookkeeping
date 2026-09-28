@@ -20,6 +20,16 @@
     </view>
   </view>
 
+  <!-- 环比洞察：把「数据展示」升级为「洞察」（仅月视图自己看时） -->
+  <view class="card insight {{insight.dir}}" wx:if="{{insight && insight.show}}">
+    <view class="ins-top">
+      <text class="ins-tag">环比上月</text>
+      <text class="ins-delta">{{insight.deltaLabel}}</text>
+      <text class="ins-pct" wx:if="{{insight.hasPrev}}">{{insight.pct>0?'+':''}}{{insight.pct}}%</text>
+    </view>
+    <view class="ins-sum">{{insight.summary}}</view>
+  </view>
+
   <view class="card sec">
     <view class="sec-title">支出分类</view>
     <chart type="ring" ringData="{{ringData}}" total="{{totalCents}}" wx:if="{{ringData.length}}"></chart>

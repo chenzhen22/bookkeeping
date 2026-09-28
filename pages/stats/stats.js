@@ -1,4 +1,5 @@
 const { getStats, wxacode } = require('../../utils/db.js');
+const { computeInsight } = require('../../utils/insight.js');
 const { formatYuan } = require('../../utils/format.js');
 const { startOfDay } = require('../../utils/date.js');
 const { BUILTIN_CATEGORIES } = require('../../constants/categories.js');
@@ -127,6 +128,24 @@ Page({
         barData: trend, detailList: []
       });
     }
+    // 环比洞察：仅月视图且自己看时，拉上月对比（把数据展示升级为洞察）
+    let insight = null;
+    if (this.data.range === 'month' && !v && total > 0) {
+      try {
+        const prevCursor = shiftMonth(new Date(this.data.cursor), -1);
+        const pr = await getStats('month', prevCursor, v && v.openid);
+        if (pr && pr.ok) {
+          const catNameMap = {};
+          BUILTIN_CATEGORIES.forEach(c => { catNameMap[c.key] = c.name; });
+          insight = computeInsight(
+            { total, byCategory: res.byCategory || [] },
+            { total: pr.total || 0, byCategory: pr.byCategory || [] },
+            catNameMap
+          );
+        }
+      } catch (e) { console.error('[stats] insight', e); }
+    }
+    this.setData({ insight: insight || null });
   },
   labelFor() {
     const d = new Date(this.data.cursor);

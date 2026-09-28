@@ -11,6 +11,19 @@
     <view class="m-btn muted" bindtap="nextMonth">下月 ›</view>
   </view>
 
+  <!-- 快速再记：最近 1-2 笔，点一下预填打开记账卡片 -->
+  <view class="recent" wx:if="{{recent.length && !viewer}}">
+    <view class="recent-head">快速再记<text class="recent-tip">点一下接着记</text></view>
+    <view class="recent-item" wx:for="{{recent}}" wx:key="_k" data-idx="{{index}}" bindtap="quickReplay">
+      <text class="r-icon">{{catMeta[item.category].icon}}</text>
+      <view class="r-info">
+        <view class="r-cat">{{catMeta[item.category].name}}<text class="r-note" wx:if="{{item.note}}"> · {{item.note}}</text></view>
+        <view class="r-amt">¥ {{item.amountLabel}}</view>
+      </view>
+      <text class="r-go">再记 ›</text>
+    </view>
+  </view>
+
   <!-- 首访引导横幅：只出现一次，点「记第一笔」直达记账 -->
   <view class="guide" wx:if="{{showGuide && !viewer}}">
     <view class="g-body">

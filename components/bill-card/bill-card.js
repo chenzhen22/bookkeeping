@@ -24,7 +24,8 @@ Component({
       // 打开时若非编辑模式，重置为干净状态（避免上次编辑残留）
       const today = this.toInput(new Date());
       this.setData({ maxDate: today, submitting: false });
-      if (v && !(this.data.editBill && this.data.editBill._id)) {
+      // 仅干净新增（无预填模板/编辑对象）才重置；模板预填由 editBill observer 负责填充
+      if (v && !this.data.editBill) {
         const first = this.data.categories[0] || {};
         this.setData({
           amountStr: '',
@@ -38,7 +39,9 @@ Component({
       }
     },
     'editBill': function (b) {
-      if (b && b._id) {
+      if (!b) return; // 清空为 null 时由 visible observer 重置为干净新增
+      if (b._id) {
+        // 编辑已有账单
         const cat = (this.data.categories.find(c => c.key === b.category) || {});
         const d = this.toInput(new Date(b.date));
         this.setData({
@@ -48,6 +51,19 @@ Component({
           note: b.note || '',
           date: d,
           dateLabel: this.fmtDateLabel(d),
+          catName: cat.name || ''
+        });
+      } else {
+        // 模板预填（快捷再记）：新增模式，金额/分类/备注已填好，日期默认今天，首次按键=替换金额
+        const cat = (this.data.categories.find(c => c.key === b.category) || {});
+        const today = this.toInput(new Date());
+        this.setData({
+          amountStr: formatYuan(b.amount),
+          amountPristine: true,
+          category: b.category,
+          note: b.note || '',
+          date: today,
+          dateLabel: this.fmtDateLabel(today),
           catName: cat.name || ''
         });
       }

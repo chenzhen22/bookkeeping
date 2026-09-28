@@ -10,6 +10,22 @@
 .total-foot { display: flex; justify-content: space-between; align-items: center; }
 .poster-link { font-size: 12px; color: #3eb575; font-weight: 600; padding: 4px 0; }
 
+/* 环比洞察 */
+.insight { background: #fff; }
+.insight.up { border-left: 3px solid #e3524f; }
+.insight.down { border-left: 3px solid #3eb575; }
+.insight.flat { border-left: 3px solid #cfd6dd; }
+.ins-top { display: flex; align-items: baseline; }
+.ins-tag { font-size: 12px; color: #9aa5b1; margin-right: 8px; }
+.ins-delta { font-size: 18px; font-weight: 700; }
+.insight.up .ins-delta { color: #e3524f; }
+.insight.down .ins-delta { color: #3eb575; }
+.insight.flat .ins-delta { color: #1a2b33; }
+.ins-pct { font-size: 12px; margin-left: 6px; }
+.insight.up .ins-pct { color: #e3524f; }
+.insight.down .ins-pct { color: #3eb575; }
+.ins-sum { font-size: 13px; color: #5b6b75; margin-top: 6px; }
+
 /* 月报海报离屏画布（移出屏幕外，仅用于出图） */
 .poster-canvas { position: fixed; left: -9999px; top: 0; width: 600px; height: 1000px; }
 .sec-title { font-size: 14px; font-weight: 600; margin-bottom: 10px; }

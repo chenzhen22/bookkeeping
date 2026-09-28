@@ -1,5 +1,4 @@
 const { getBillsRange, saveBill, deleteBill, getStreak, subscribeReminder } = require('../../utils/db.js');
-const { pickRecent } = require('../../utils/recent.js');
 const { TEMPLATE_ID } = require('../../constants/subscribe.js');
 const { getMonthRange, shiftMonth } = require('../../utils/date.js');
 const { formatYuan, formatMonthLabel } = require('../../utils/format.js');
@@ -26,8 +25,7 @@ Page({
     viewer: null,          // null=看自己；{openid,nickName}=看被关注者
     showGuide: false,      // 首访引导横幅（本地标记，只出现一次）
     streak: 0,             // 连续记账天数（getStreak）
-    remindQuota: 0,        // 剩余每日提醒推送额度（订阅授权次数）
-    recent: []             // 最近 1-2 笔，用于「快捷再记」
+    remindQuota: 0         // 剩余每日提醒推送额度（订阅授权次数）
   },
   onLoad() {
     this.applyViewer();
@@ -38,7 +36,6 @@ Page({
     this.applyViewer();
     this.refresh().catch(() => {});
     this.loadStreak();
-    this.loadRecent();
     refreshMsgBadge();
   },
   async loadStreak() {
@@ -47,33 +44,6 @@ Page({
       const r = await getStreak();
       if (r && r.ok) this.setData({ streak: r.streak || 0, remindQuota: r.remindQuota || 0 });
     } catch (e) { console.error('[bills] getStreak', e); }
-  },
-  // 最近记账：拉最近 30 天，取最近 2 笔用于「快捷再记」；看他人时不展示
-  async loadRecent() {
-    if (this.data.viewer) { if (this.data.recent.length) this.setData({ recent: [] }); return; }
-    try {
-      const now = new Date();
-      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30, 0, 0, 0, 0);
-      const res = await getBillsRange(start, now);
-      if (res && res.ok) {
-        const recent = pickRecent(res.bills || [], 2).map((b, i) => ({
-          _k: 'r' + i,
-          category: b.category,
-          amount: b.amount,
-          amountLabel: formatYuan(b.amount),
-          note: b.note || ''
-        }));
-        this.setData({ recent });
-      }
-    } catch (e) { console.error('[bills] loadRecent', e); }
-  },
-  // 快捷再记：用最近一笔预填记账卡片（不含 _id → 走新增），日期默认今天
-  quickReplay(e) {
-    if (this.data.viewer) return;
-    const idx = e.currentTarget.dataset.idx;
-    const r = this.data.recent[+idx];
-    if (!r) return;
-    this.setData({ editBill: { category: r.category, amount: r.amount, note: r.note }, cardVisible: true });
   },
   // 新用户激活埋点：本机首次记账成功只报一次
   markFirstBill() {
@@ -203,7 +173,6 @@ Page({
         this.refresh().catch(() => {});
       }
       this.loadStreak();
-      this.loadRecent();
       this.markFirstBill();
       this.maybeAskSubscribe();
     } catch (err) { wx.showToast({ title: '保存失败', icon: 'none' }); if (card) card.saveDone(); }

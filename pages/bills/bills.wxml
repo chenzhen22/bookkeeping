@@ -5,29 +5,10 @@
     <view class="hero-foot">共 {{monthCount}} 笔<text wx:if="{{streak>0 && !viewer}}"> · 🔥 连续记账 {{streak}} 天</text></view>
   </view>
 
-  <view class="search-entry" bindtap="goSearch" wx:if="{{!viewer}}">
-    <text class="s-ico">🔍</text>
-    <text class="s-ph">搜索账单（备注 / 分类 / 金额）</text>
-    <text class="s-go">›</text>
-  </view>
-
   <view class="month-bar">
     <view class="m-btn" bindtap="prevMonth">‹ {{monthLabel}}</view>
     <view class="m-mid">本月</view>
     <view class="m-btn muted" bindtap="nextMonth">下月 ›</view>
-  </view>
-
-  <!-- 快速再记：最近 1-2 笔，点一下预填打开记账卡片 -->
-  <view class="recent" wx:if="{{recent.length && !viewer}}">
-    <view class="recent-head">快速再记<text class="recent-tip">点一下接着记</text></view>
-    <view class="recent-item" wx:for="{{recent}}" wx:key="_k" data-idx="{{index}}" bindtap="quickReplay">
-      <text class="r-icon">{{catMeta[item.category].icon}}</text>
-      <view class="r-info">
-        <view class="r-cat">{{catMeta[item.category].name}}<text class="r-note" wx:if="{{item.note}}"> · {{item.note}}</text></view>
-        <view class="r-amt">¥ {{item.amountLabel}}</view>
-      </view>
-      <text class="r-go">再记 ›</text>
-    </view>
   </view>
 
   <!-- 首访引导横幅：只出现一次，点「记第一笔」直达记账 -->
@@ -63,6 +44,7 @@
     </view>
   </view>
 
+  <view class="fab fab-search" bindtap="goSearch" wx:if="{{!viewer}}">🔍</view>
   <view class="fab" bindtap="openCard" wx:if="{{!viewer}}">＋</view>
   <bill-card id="billCard" visible="{{cardVisible}}" categories="{{categories}}"
     editBill="{{editBill}}" bind:save="onSave" bind:close="closeCard"></bill-card>

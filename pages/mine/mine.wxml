@@ -32,6 +32,7 @@
       <button class="invite-btn" open-type="share">
         <view class="set-row invite-row">邀请好友关注我（转发卡片）</view>
       </button>
+      <view class="set-row" bindtap="makeInviteQr">生成邀请码（保存相册发送）</view>
       <view class="set-row" bindtap="openFollows">
         我的关注<text class="badge" wx:if="{{incoming.length}}">{{incoming.length}}</text>
       </view>
@@ -53,3 +54,17 @@
 <follows-modal visible="{{followsVisible}}" incoming="{{incoming}}" following="{{following}}"
   bind:close="closeFollows" bind:approve="onApprove" bind:reject="onReject"
   bind:pick="onPick" bind:alias="onAlias" bind:unfollow="onUnfollow" bind:me="onMe"></follows-modal>
+
+<!-- 邀请码弹层：小程序码深链到关注页，保存相册发送，绕过未认证禁用的转发卡片 -->
+<view class="invite-mask" wx:if="{{inviteVisible}}" bindtap="closeInvite">
+  <view class="invite-card" catchtap="noop">
+    <view class="invite-title">邀请好友关注我</view>
+    <view class="invite-sub">保存下方二维码到相册，发给微信好友即可扫码关注（无需小程序认证）</view>
+    <image wx:if="{{inviteQrPath}}" class="invite-qr" src="{{inviteQrPath}}" mode="aspectFit"></image>
+    <view wx:else class="invite-loading">生成中…</view>
+    <view class="invite-actions">
+      <view class="invite-btn-a" bindtap="saveInviteQr" wx:if="{{inviteQrPath}}">保存到相册</view>
+      <view class="invite-btn-b" bindtap="closeInvite">关闭</view>
+    </view>
+  </view>
+</view>

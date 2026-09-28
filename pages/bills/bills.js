@@ -183,6 +183,7 @@ Page({
     this.setData({ cursor: shiftMonth(cur, 1).getTime() }, () => this.refresh().catch(() => {}));
   },
   openCard() { this.setData({ editBill: null, cardVisible: true }); },
+  goSearch() { wx.navigateTo({ url: '/pages/search/search' }); },
   closeCard() { this.setData({ cardVisible: false }); },
   async onSave(e) {
     const p = e.detail;

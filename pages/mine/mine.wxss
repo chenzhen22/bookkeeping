@@ -19,6 +19,17 @@
 .invite-btn { background: transparent; padding: 0; margin: 0; border: none; border-radius: 0; width: 100%; text-align: left; line-height: inherit; font-size: 14px; color: inherit; }
 .invite-btn::after { border: none; }
 .invite-row { color: #3eb575; font-weight: 600; }
+
+/* 邀请码弹层 */
+.invite-mask { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; z-index: 100; }
+.invite-card { width: 300px; background: #fff; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+.invite-title { font-size: 16px; font-weight: 700; color: #1a2b33; }
+.invite-sub { font-size: 12px; color: #9aa5b1; margin-top: 8px; text-align: center; line-height: 1.5; }
+.invite-qr { width: 200px; height: 200px; margin: 16px 0; background: #f3f6f9; border-radius: 8px; }
+.invite-loading { width: 200px; height: 200px; margin: 16px 0; display: flex; align-items: center; justify-content: center; color: #9aa5b1; font-size: 13px; background: #f3f6f9; border-radius: 8px; }
+.invite-actions { display: flex; gap: 10px; margin-top: 4px; }
+.invite-btn-a { background: #3eb575; color: #fff; font-size: 14px; font-weight: 600; padding: 10px 22px; border-radius: 22px; }
+.invite-btn-b { background: #f0f3f6; color: #5b6b75; font-size: 14px; padding: 10px 22px; border-radius: 22px; }
 .empty { text-align: center; padding: 12px 0; }
 
 .badge { display: inline-block; margin-left: 6px; min-width: 16px; padding: 0 5px; height: 16px; line-height: 16px; text-align: center; font-size: 10px; color: #fff; background: #f0506e; border-radius: 8px; }

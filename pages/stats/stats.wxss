@@ -26,8 +26,8 @@
 .insight.down .ins-pct { color: #3eb575; }
 .ins-sum { font-size: 13px; color: #5b6b75; margin-top: 6px; }
 
-/* 月报海报离屏画布（移出屏幕外，仅用于出图） */
-.poster-canvas { position: fixed; left: -9999px; top: 0; width: 600px; height: 1000px; }
+/* 海报离屏画布（移出屏幕外，仅用于出图；高度取最大模式 1340） */
+.poster-canvas { position: fixed; left: -9999px; top: 0; width: 600px; height: 1340px; }
 .sec-title { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
 .legend { margin-top: 10px; }
 .lg-row { display: flex; align-items: center; padding: 3px 0; font-size: 12px; }

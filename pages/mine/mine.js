@@ -1,4 +1,4 @@
-const { callCloud, shareQr, requestFollow, listFollows, approveFollow, rejectFollow, setAlias, unfollow, setAllowFollow } = require('../../utils/db.js');
+const { callCloud, shareQr, requestFollow, listFollows, approveFollow, rejectFollow, setAlias, unfollow, setAllowFollow, wxacode } = require('../../utils/db.js');
 const { parseFollowPayload, buildFollowPath } = require('../../utils/qr.js');
 const { track } = require('../../utils/track.js');
 const { refreshMsgBadge } = require('../../utils/msg-badge.js');
@@ -15,7 +15,9 @@ Page({
     followsVisible: false,
     nickFocus: false,
     catCollapsed: true,
-    followCollapsed: true
+    followCollapsed: true,
+    inviteVisible: false,    // 邀请码弹层
+    inviteQrPath: ''        // 邀请码小程序码临时路径
   },
 
   onShow() {
@@ -100,6 +102,51 @@ Page({
     } catch (e) { wx.showToast({ title: '生成失败', icon: 'none' }); this.setData({ shareVisible: false }); }
   },
   closeShare() { this.setData({ shareVisible: false }); },
+
+  // 生成邀请码：小程序码深链到关注页，保存到相册发送——不受「未认证禁用转发卡片」影响
+  async makeInviteQr() {
+    const u = app.globalData.userInfo || {};
+    const myOpenid = app.globalData.myOpenid || u._openid || '';
+    if (!myOpenid) { wx.showToast({ title: '请稍后重试', icon: 'none' }); return; }
+    if (!u.nickName) { wx.showToast({ title: '请先在上方设置昵称', icon: 'none' }); return; }
+    this.setData({ inviteVisible: true, inviteQrPath: '' });
+    wx.showLoading({ title: '生成邀请码…', mask: true });
+    try {
+      const path = buildFollowPath(myOpenid, u.nickName);
+      const r = await wxacode({ path });
+      if (!r || !r.ok || !r.fileID) {
+        wx.hideLoading();
+        wx.showToast({ title: (r && r.error) || '生成失败', icon: 'none' });
+        this.setData({ inviteVisible: false });
+        return;
+      }
+      const dl = await new Promise((res, rej) =>
+        wx.cloud.downloadFile({ fileID: r.fileID, success: res, fail: rej }));
+      this.setData({ inviteQrPath: dl.tempFilePath });
+      wx.hideLoading();
+    } catch (e) {
+      wx.hideLoading();
+      wx.showToast({ title: '生成失败', icon: 'none' });
+      this.setData({ inviteVisible: false });
+    }
+  },
+  closeInvite() { this.setData({ inviteVisible: false, inviteQrPath: '' }); },
+  saveInviteQr() {
+    if (!this.data.inviteQrPath) return;
+    wx.saveImageToPhotosAlbum({
+      filePath: this.data.inviteQrPath,
+      success: () => wx.showToast({ title: '已保存到相册，去微信发给好友', icon: 'none', duration: 2500 }),
+      fail: (err) => {
+        const msg = (err && err.errMsg) || '';
+        if (/auth|deny|authorize/i.test(msg)) {
+          wx.showModal({ title: '需要相册权限', content: '请在右上角「…」→ 设置 中允许保存图片到相册', showCancel: false });
+        } else {
+          wx.showToast({ title: '未保存', icon: 'none' });
+        }
+      }
+    });
+  },
+  noop() {},
 
   openScan() {
     if (!app.globalData.userInfo || !app.globalData.userInfo.nickName) {

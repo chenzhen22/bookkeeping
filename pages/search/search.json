@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "搜索账单",
+  "usingComponents": {
+    "bill-item": "/components/bill-item/bill-item"
+  }
+}

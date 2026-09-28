@@ -10,6 +10,7 @@ const catMeta = {};
 BUILTIN_CATEGORIES.forEach(c => { catMeta[c.key] = c; });
 
 const RING_COLORS = ['#3eb575', '#8fd3a8', '#cfe9d9', '#a8d5c0', '#e8f7ef', '#bfe3cf', '#d9efe2', '#eef2f5'];
+const TITLE_MAP = { day: '薄荷账 · 今日支出报告', month: '薄荷账 · 月度支出报告', year: '薄荷账 · 年度支出报告' };
 
 Page({
   data: {
@@ -24,7 +25,8 @@ Page({
     trendMode: 'bar',       // day=detail, month/year=bar
     barData: [],
     detailList: [],         // day 视图明细
-    viewer: null            // null=看自己
+    viewer: null,           // null=看自己
+    insight: null          // 环比洞察
   },
   onLoad() { this.applyViewer(); this.refresh().catch(() => {}); },
   onShow() { this.applyViewer(); this.refresh().catch(() => {}); refreshMsgBadge(); },
@@ -90,6 +92,7 @@ Page({
     if (!res || !res.ok) { wx.showToast({ title: (res && res.error) || '加载失败', icon: 'none' }); return; }
     const total = res.total || 0;
     const bills = res.bills || [];
+    this._rawBills = bills; // 日報海报需要原始账单（按金额取 Top5 明细）
     const ringData = (res.byCategory || []).map((c, i) => ({
       category: c.category,
       amount: c.amount,
@@ -171,40 +174,64 @@ Page({
     return { title: '薄荷账 · 清爽极简的随手记账', query: '' };
   },
 
-  // ===== 月报海报：Canvas 绘制 → 导出图片 → 分发 =====
-  async makePoster() {
-    if (this.data.viewer || this.data.range !== 'month' || !this.data.count) return;
+  // ===== 海报：Canvas 绘制 → 导出图片 → 分发（支持 day/month/year）=====
+  async makePoster(e) {
+    const mode = (e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.mode) || this.data.range;
+    if (this.data.viewer) return;
+    if (this.data.count === 0) return;
+    if (!['day', 'month', 'year'].includes(mode)) return;
     wx.showLoading({ title: '生成海报…', mask: true });
     try {
       const qrPath = await this.getQrImagePath();
-      await this.drawPoster(qrPath);
+      await this.drawPoster(mode, qrPath);
       const snap = await new Promise((resolve, reject) =>
         wx.canvasToTempFilePath({ canvas: this._posterCanvas, success: resolve, fail: reject }));
       wx.hideLoading();
-      if (!qrPath) {
-        // 码没拿到（云函数未部署/未授权 openapi）→ 仍出海报但提示原因
-        wx.showToast({ title: '小程序码获取失败，海报暂无码', icon: 'none', duration: 2500 });
-      }
-      wx.showShareImageMenu({
-        path: snap.tempFilePath,
-        success: () => track('share_click', { page: 'poster' }),
-        fail: (err) => {
-          const msg = (err && err.errMsg) || '';
-          // 用户主动取消分享不处理；仅低版本基础库不支持分享菜单时降级保存相册
-          if (/fail/.test(msg) && !/cancel/i.test(msg)) this.savePosterToAlbum(snap.tempFilePath);
-        }
-      });
-    } catch (e) {
+      if (!qrPath) wx.showToast({ title: '小程序码获取失败，海报暂无码', icon: 'none', duration: 2500 });
+      this.distributePoster(snap.tempFilePath);
+    } catch (err) {
       wx.hideLoading();
-      console.error('[stats] makePoster', e);
+      console.error('[stats] makePoster', err);
       wx.showToast({ title: '海报生成失败', icon: 'none' });
     }
+  },
+  // 分发：提供「转发给好友」(需小程序认证) 与「保存到相册」(始终可用) 两条路径
+  distributePoster(path) {
+    wx.showActionSheet({
+      itemList: ['转发给好友', '保存到相册'],
+      success: (res) => {
+        if (res.tapIndex === 0) this.sharePosterImage(path);
+        else this.savePosterToAlbum(path);
+      },
+      fail: () => this.savePosterToAlbum(path)
+    });
+  },
+  sharePosterImage(path) {
+    wx.showShareImageMenu({
+      path,
+      success: () => track('share_click', { page: 'poster' }),
+      fail: (err) => {
+        const msg = (err && err.errMsg) || '';
+        // 未认证 / 低版本不支持 → 退化为保存到相册并提示
+        if (!/cancel/i.test(msg)) {
+          this.savePosterToAlbum(path);
+          wx.showToast({ title: '已保存到相册，去微信发给好友即可', icon: 'none', duration: 2500 });
+        }
+      }
+    });
   },
   savePosterToAlbum(path) {
     wx.saveImageToPhotosAlbum({
       filePath: path,
-      success: () => wx.showToast({ title: '已保存到相册', icon: 'success' }),
-      fail: () => wx.showToast({ title: '未保存', icon: 'none' })
+      success: () => wx.showToast({ title: '已保存到相册，去微信发给好友', icon: 'none', duration: 2500 }),
+      fail: (err) => {
+        const msg = (err && err.errMsg) || '';
+        if (/auth|deny|authorize/i.test(msg)) {
+          wx.showModal({ title: '需要相册权限', content: '请在右上角「…」→ 设置 中允许保存图片到相册', showCancel: false });
+        } else {
+          wx.showToast({ title: '未保存', icon: 'none' });
+        }
+      }
     });
   },
   // 小程序码：云函数生成（带缓存），失败返回空串让海报退化为文字落款
@@ -225,10 +252,9 @@ Page({
       return '';
     }
   },
-  drawPoster(qrPath) {
-    const W = 600, H = 1000;
-    const d = this.data;
-    const rows = (d.legend || []).slice(0, 5); // 支出构成只取前 5 类
+  drawPoster(mode, qrPath) {
+    const W = 600;
+    const H = mode === 'year' ? 1340 : 1000;
     return new Promise((resolve, reject) => {
       wx.createSelectorQuery()
         .select('#posterCanvas')
@@ -246,7 +272,7 @@ Page({
           // 必须先挂 resolve 再绘制：无码降级路径会在 paintPoster 内同步调 done()
           this._posterResolve = resolve;
           try {
-            this.paintPoster(ctx, W, H, d, rows, qrPath);
+            this.paintPoster(ctx, mode, qrPath, H);
           } catch (e) {
             console.error('[stats] paintPoster 异常', e);
             this._posterResolve = null;
@@ -255,93 +281,115 @@ Page({
         });
     });
   },
-  paintPoster(ctx, W, H, d, rows, qrPath) {
+  paintPoster(ctx, mode, qrPath, H) {
     const done = () => { if (this._posterResolve) { this._posterResolve(); this._posterResolve = null; } };
-    // 背景
-    ctx.fillStyle = '#f3f6f9';
-    ctx.fillRect(0, 0, W, H);
-    // 顶部色块
-    ctx.fillStyle = '#3eb575';
-    ctx.fillRect(0, 0, W, 190);
-    ctx.fillStyle = 'rgba(255,255,255,.85)';
-    ctx.font = '15px sans-serif';
-    ctx.fillText('薄荷账 · 月度支出报告', 40, 70);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 34px sans-serif';
+    const d = this.data;
+    const W = 600;
+    const isYear = mode === 'year';
+
+    // 背景 + 顶部色块
+    ctx.fillStyle = '#f3f6f9'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#3eb575'; ctx.fillRect(0, 0, W, 190);
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = '15px sans-serif';
+    ctx.fillText(TITLE_MAP[mode] || '薄荷账 · 支出报告', 40, 70);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px sans-serif';
     ctx.fillText(d.dateLabel || '', 40, 120);
+
     // 白色主卡片
-    this.roundRect(ctx, 30, 220, 540, 540, 16);
-    ctx.fillStyle = '#ffffff';
-    ctx.fill();
+    const cardH = isYear ? 760 : 540;
+    this.roundRect(ctx, 30, 220, 540, cardH, 16);
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+
     // 总支出
-    ctx.fillStyle = '#9aa5b1';
-    ctx.font = '14px sans-serif';
-    ctx.fillText('当期总支出', 60, 280);
-    ctx.fillStyle = '#1a2b33';
-    ctx.font = 'bold 44px sans-serif';
+    ctx.fillStyle = '#9aa5b1'; ctx.font = '14px sans-serif';
+    ctx.fillText('总支出', 60, 280);
+    ctx.fillStyle = '#1a2b33'; ctx.font = 'bold 44px sans-serif';
     ctx.fillText('¥ ' + (d.totalLabel || '0.00'), 60, 336);
-    ctx.fillStyle = '#9aa5b1';
-    ctx.font = '14px sans-serif';
-    ctx.fillText(`共 ${d.count || 0} 笔`, 60, 372);
-    ctx.strokeStyle = '#f0f3f6';
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(60, 398); ctx.lineTo(540, 398); ctx.stroke();
-    // 支出构成
-    ctx.fillStyle = '#1a2b33';
-    ctx.font = 'bold 16px sans-serif';
-    ctx.fillText('支出构成', 60, 436);
-    if (!rows.length) {
-      ctx.fillStyle = '#9aa5b1';
-      ctx.font = '13px sans-serif';
-      ctx.fillText('本期暂无分类数据', 60, 470);
+    ctx.fillStyle = '#9aa5b1'; ctx.font = '14px sans-serif';
+    if (isYear) {
+      const avg = Math.round((d.totalCents || 0) / 12);
+      ctx.fillText(`共 ${d.count || 0} 笔 · 月均 ¥${formatYuan(avg)}`, 60, 372);
+    } else {
+      ctx.fillText(`共 ${d.count || 0} 笔`, 60, 372);
     }
-    rows.forEach((r, i) => {
-      const y = 474 + i * 52;
-      ctx.fillStyle = r.color;
-      ctx.fillRect(60, y - 11, 12, 12);
-      ctx.fillStyle = '#1a2b33';
-      ctx.font = '14px sans-serif';
-      ctx.fillText(r.name, 84, y);
-      ctx.fillStyle = '#9aa5b1';
-      ctx.textAlign = 'right';
-      ctx.fillText(`¥${r.amountLabel} · ${r.percent}%`, 540, y);
-      ctx.textAlign = 'left';
-      // 占比条
-      ctx.fillStyle = '#eef2f5';
-      ctx.fillRect(60, y + 12, 480, 6);
-      ctx.fillStyle = r.color;
-      ctx.fillRect(60, y + 12, Math.max(6, 480 * (r.percent / 100)), 6);
-    });
-    // 底部：小程序码或文字落款
+    ctx.strokeStyle = '#f0f3f6'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(60, 398); ctx.lineTo(540, 398); ctx.stroke();
+
+    if (mode === 'day') {
+      // 今日明细 Top5（按金额）
+      const rows = (this._rawBills || []).slice().sort((a, b) => b.amount - a.amount).slice(0, 5)
+        .map(b => ({ name: b.note || (catMeta[b.category] || {}).name || '支出', amountLabel: formatYuan(b.amount) }));
+      ctx.fillStyle = '#1a2b33'; ctx.font = 'bold 16px sans-serif';
+      ctx.fillText('今日明细 Top5', 60, 436);
+      if (!rows.length) { ctx.fillStyle = '#9aa5b1'; ctx.font = '13px sans-serif'; ctx.fillText('今日暂无记录', 60, 470); }
+      rows.forEach((r, i) => {
+        const y = 474 + i * 52;
+        ctx.fillStyle = '#1a2b33'; ctx.font = '14px sans-serif';
+        ctx.fillText(this.clipText(r.name, 16), 60, y);
+        ctx.fillStyle = '#9aa5b1'; ctx.textAlign = 'right';
+        ctx.fillText('¥' + r.amountLabel, 540, y); ctx.textAlign = 'left';
+      });
+      this.paintPosterBottom(ctx, qrPath, done, H);
+    } else {
+      const rows = (d.legend || []).slice(0, 5);
+      ctx.fillStyle = '#1a2b33'; ctx.font = 'bold 16px sans-serif';
+      ctx.fillText(isYear ? '年度支出构成 Top5' : '支出构成', 60, 436);
+      if (!rows.length) { ctx.fillStyle = '#9aa5b1'; ctx.font = '13px sans-serif'; ctx.fillText('本期暂无分类数据', 60, 470); }
+      rows.forEach((r, i) => {
+        const y = 474 + i * 52;
+        ctx.fillStyle = r.color; ctx.fillRect(60, y - 11, 12, 12);
+        ctx.fillStyle = '#1a2b33'; ctx.font = '14px sans-serif';
+        ctx.fillText(r.name, 84, y);
+        ctx.fillStyle = '#9aa5b1'; ctx.textAlign = 'right';
+        ctx.fillText(`¥${r.amountLabel} · ${r.percent}%`, 540, y); ctx.textAlign = 'left';
+        ctx.fillStyle = '#eef2f5'; ctx.fillRect(60, y + 12, 480, 6);
+        ctx.fillStyle = r.color; ctx.fillRect(60, y + 12, Math.max(6, 480 * (r.percent / 100)), 6);
+      });
+      if (isYear) {
+        // 每月支出迷你柱图
+        const by = 760;
+        ctx.fillStyle = '#1a2b33'; ctx.font = 'bold 16px sans-serif';
+        ctx.fillText('每月支出', 60, by - 18);
+        const bars = d.barData || [];
+        const maxV = Math.max(1, ...bars.map(b => b.amount));
+        const bw = 540 / 12;
+        bars.forEach((b, i) => {
+          const h = Math.max(2, (b.amount / maxV) * 120);
+          ctx.fillStyle = '#3eb575'; ctx.fillRect(60 + i * bw + 4, by + 120 - h, bw - 8, h);
+          ctx.fillStyle = '#9aa5b1'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(String(i + 1), 60 + i * bw + bw / 2, by + 138); ctx.textAlign = 'left';
+        });
+      }
+      this.paintPosterBottom(ctx, qrPath, done, H);
+    }
+  },
+  paintPosterBottom(ctx, qrPath, done, H) {
+    const y0 = H - 200;
     if (qrPath) {
       const img = this._posterCanvas.createImage();
       img.onload = () => {
-        ctx.drawImage(img, 60, 796, 160, 160);
-        ctx.fillStyle = '#1a2b33';
-        ctx.font = 'bold 18px sans-serif';
-        ctx.fillText('微信扫码，一起记账', 250, 862);
-        ctx.fillStyle = '#9aa5b1';
-        ctx.font = '13px sans-serif';
-        ctx.fillText('薄荷账 · 清爽极简的随手记账', 250, 892);
+        ctx.drawImage(img, 60, y0, 150, 150);
+        ctx.fillStyle = '#1a2b33'; ctx.font = 'bold 18px sans-serif';
+        ctx.fillText('微信扫码，一起记账', 240, y0 + 60);
+        ctx.fillStyle = '#9aa5b1'; ctx.font = '13px sans-serif';
+        ctx.fillText('薄荷账 · 清爽极简的随手记账', 240, y0 + 92);
         done();
       };
-      img.onerror = () => {
-        this.paintPosterFallback(ctx, done);
-      };
+      img.onerror = () => this.paintPosterFallback(ctx, done, H);
       img.src = qrPath;
     } else {
-      this.paintPosterFallback(ctx, done);
+      this.paintPosterFallback(ctx, done, H);
     }
   },
-  paintPosterFallback(ctx, done) {
-    ctx.fillStyle = '#3eb575';
-    ctx.font = 'bold 30px sans-serif';
-    ctx.fillText('薄荷账', 60, 858);
-    ctx.fillStyle = '#9aa5b1';
-    ctx.font = '14px sans-serif';
-    ctx.fillText('清爽极简的随手记账', 60, 892);
+  paintPosterFallback(ctx, done, H) {
+    const y0 = H - 200;
+    ctx.fillStyle = '#3eb575'; ctx.font = 'bold 30px sans-serif';
+    ctx.fillText('薄荷账', 60, y0 + 70);
+    ctx.fillStyle = '#9aa5b1'; ctx.font = '14px sans-serif';
+    ctx.fillText('清爽极简的随手记账', 60, y0 + 104);
     done();
   },
+  clipText(s, n) { return (s || '').length > n ? (s || '').slice(0, n) + '…' : (s || ''); },
   roundRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
@@ -352,3 +400,10 @@ Page({
     ctx.closePath();
   }
 });
+
+// 本地辅助：把日期整体平移（与 utils/date 的 shiftMonth 同义，避免重复依赖）
+function shiftMonth(d, n) {
+  const r = new Date(d);
+  r.setMonth(r.getMonth() + n);
+  return r;
+}

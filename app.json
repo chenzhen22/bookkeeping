@@ -1,5 +1,5 @@
 {
-  "pages": ["pages/bills/bills", "pages/stats/stats", "pages/mine/mine", "pages/chats/chats", "pages/chat/chat", "pages/follow/follow"],
+  "pages": ["pages/bills/bills", "pages/stats/stats", "pages/mine/mine", "pages/chats/chats", "pages/chat/chat", "pages/follow/follow", "pages/search/search"],
   "window": {
     "navigationBarBackgroundColor": "#3eb575",
     "navigationBarTitleText": "薄荷账",

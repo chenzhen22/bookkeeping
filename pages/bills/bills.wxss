@@ -2,6 +2,10 @@
 .hero-sub { font-size: 12px; opacity: .85; }
 .hero-amt { font-size: 30px; font-weight: 700; margin: 4px 0 2px; }
 .hero-foot { font-size: 12px; opacity: .85; }
+.search-entry { display: flex; align-items: center; margin: 10px 16px 0; padding: 10px 14px; background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+.s-ico { font-size: 15px; margin-right: 8px; }
+.s-ph { flex: 1; font-size: 13px; color: #9aa5b1; }
+.s-go { font-size: 16px; color: #cfd6dd; }
 .month-bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #fff; border-bottom: 1px solid #f0f3f6; }
 .m-btn { font-size: 14px; font-weight: 600; color: #1a2b33; }
 .m-btn.muted { color: #cfd6dd; }

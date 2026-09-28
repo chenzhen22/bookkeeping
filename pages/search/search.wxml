@@ -1,0 +1,37 @@
+<view class="page-bg">
+  <view class="search-bar">
+    <input class="s-input" placeholder="搜索备注关键词" value="{{keyword}}" bindinput="onKeyword" confirm-type="search" bindconfirm="doSearch" />
+    <view class="s-btn" bindtap="doSearch">{{loading ? '搜索中…' : '搜索'}}</view>
+  </view>
+
+  <view class="filters">
+    <picker class="f-picker" mode="selector" range="{{catOptions}}" value="{{catIndex}}" bindchange="onCatChange">
+      <view class="f-cell">{{catOptions[catIndex]}}<text class="f-arrow">›</text></view>
+    </picker>
+    <view class="f-amt">
+      <input class="f-amt-in" type="digit" placeholder="金额≥元" value="{{minYuan}}" bindinput="onMin" />
+      <text class="f-tilde">~</text>
+      <input class="f-amt-in" type="digit" placeholder="≤元" value="{{maxYuan}}" bindinput="onMax" />
+    </view>
+  </view>
+
+  <view class="result-head" wx:if="{{total>0}}">找到 {{total}} 笔</view>
+
+  <view class="list">
+    <block wx:for="{{groups}}" wx:key="dateLabel">
+      <view class="grp-head">
+        <text>{{item.dateLabel}}</text>
+        <text>¥ {{item.dayTotalLabel}}</text>
+      </view>
+      <view class="card grp">
+        <bill-item wx:for="{{item.items}}" wx:for-item="b" wx:key="_id"
+          bill="{{b}}" catMeta="{{catMeta}}" readOnly="{{true}}"></bill-item>
+      </view>
+    </block>
+    <view class="empty" wx:if="{{total===0 && !loading}}">
+      <view class="empty-leaf">🔍</view>
+      <view class="empty-title">输入关键词或筛选条件搜索</view>
+      <view class="empty-sub">支持按备注、分类、金额区间查找历史账单</view>
+    </view>
+  </view>
+</view>

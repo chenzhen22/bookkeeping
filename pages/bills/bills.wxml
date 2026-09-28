@@ -5,6 +5,12 @@
     <view class="hero-foot">共 {{monthCount}} 笔<text wx:if="{{streak>0 && !viewer}}"> · 🔥 连续记账 {{streak}} 天</text></view>
   </view>
 
+  <view class="search-entry" bindtap="goSearch" wx:if="{{!viewer}}">
+    <text class="s-ico">🔍</text>
+    <text class="s-ph">搜索账单（备注 / 分类 / 金额）</text>
+    <text class="s-go">›</text>
+  </view>
+
   <view class="month-bar">
     <view class="m-btn" bindtap="prevMonth">‹ {{monthLabel}}</view>
     <view class="m-mid">本月</view>

@@ -1,0 +1,22 @@
+.page-bg { min-height: 100vh; background: #f3f6f9; padding: 12px 0; }
+.search-bar { display: flex; align-items: center; margin: 0 16px 10px; background: #fff; border-radius: 12px; padding: 8px 10px; }
+.s-input { flex: 1; font-size: 14px; padding: 4px 6px; }
+.s-btn { flex: 0 0 auto; background: #3eb575; color: #fff; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 8px; }
+
+.filters { display: flex; align-items: center; margin: 0 16px 10px; background: #fff; border-radius: 12px; padding: 4px 10px; }
+.f-picker { flex: 1; }
+.f-cell { padding: 8px 4px; font-size: 13px; color: #1a2b33; }
+.f-arrow { color: #9aa5b1; margin-left: 4px; }
+.f-amt { flex: 1.4; display: flex; align-items: center; }
+.f-amt-in { width: 64px; font-size: 13px; padding: 8px 4px; text-align: center; }
+.f-tilde { color: #9aa5b1; padding: 0 2px; }
+
+.result-head { font-size: 12px; color: #9aa5b1; padding: 4px 20px 8px; }
+
+.card { margin: 0 16px 12px; padding: 14px; background: #fff; border-radius: 12px; }
+.grp-head { display: flex; justify-content: space-between; padding: 8px 20px; font-size: 13px; color: #5b6b75; }
+.list { margin-bottom: 20px; }
+.empty { text-align: center; padding: 60px 20px; }
+.empty-leaf { font-size: 40px; }
+.empty-title { font-size: 15px; color: #1a2b33; margin-top: 12px; }
+.empty-sub { font-size: 12px; color: #9aa5b1; margin-top: 6px; }

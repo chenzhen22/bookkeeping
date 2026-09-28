@@ -44,8 +44,22 @@
   </view>
 
   <view class="card sec">
+    <view class="set-row sponsor-row" bindtap="openSponsor">赞助薄荷账<text class="sponsor-heart">❤</text></view>
     <view class="set-row" bindtap="clearCache">清除缓存</view>
     <view class="set-row" bindtap="onAbout">关于</view>
+  </view>
+</view>
+
+<!-- 赞助弹层：展示收款码，可保存到相册 -->
+<view class="sponsor-mask" wx:if="{{sponsorVisible}}" bindtap="closeSponsor">
+  <view class="sponsor-card" catchtap="noop">
+    <view class="sponsor-title">赞助薄荷账</view>
+    <view class="sponsor-sub">如果薄荷账帮到了你，可以扫码赞助作者继续维护</view>
+    <image class="sponsor-qr" src="/assets/sponsor-qr.jpg" mode="aspectFit" show-menu-by-longpress></image>
+    <view class="sponsor-actions">
+      <view class="sponsor-btn-a" bindtap="saveSponsorQr">保存到相册</view>
+      <view class="sponsor-btn-b" bindtap="closeSponsor">关闭</view>
+    </view>
   </view>
 </view>
 

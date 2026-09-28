@@ -17,7 +17,8 @@ Page({
     catCollapsed: true,
     followCollapsed: true,
     inviteVisible: false,    // 邀请码弹层
-    inviteQrPath: ''        // 邀请码小程序码临时路径
+    inviteQrPath: '',        // 邀请码小程序码临时路径
+    sponsorVisible: false     // 赞助弹层
   },
 
   onShow() {
@@ -145,6 +146,33 @@ Page({
         }
       }
     });
+  },
+
+  openSponsor() {
+    track('sponsor_click', { page: 'mine' });
+    this.setData({ sponsorVisible: true });
+  },
+  closeSponsor() { this.setData({ sponsorVisible: false }); },
+  saveSponsorQr() {
+    wx.getImageInfo({
+      src: '/assets/sponsor-qr.jpg',
+      success: (info) => {
+        wx.saveImageToPhotosAlbum({
+          filePath: info.path,
+          success: () => wx.showToast({ title: '已保存收款码到相册', icon: 'success' }),
+          fail: (err) => this._handleSaveFail(err)
+        });
+      },
+      fail: () => wx.showToast({ title: '读取收款码失败', icon: 'none' })
+    });
+  },
+  _handleSaveFail(err) {
+    const msg = (err && err.errMsg) || '';
+    if (/auth|deny|authorize/i.test(msg)) {
+      wx.showModal({ title: '需要相册权限', content: '请在右上角「…」→ 设置 中允许保存图片到相册', showCancel: false });
+    } else {
+      wx.showToast({ title: '未保存', icon: 'none' });
+    }
   },
   noop() {},
 

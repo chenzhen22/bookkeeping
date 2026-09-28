@@ -34,3 +34,15 @@
 
 .badge { display: inline-block; margin-left: 6px; min-width: 16px; padding: 0 5px; height: 16px; line-height: 16px; text-align: center; font-size: 10px; color: #fff; background: #f0506e; border-radius: 8px; }
 .switch-row { display: flex; justify-content: space-between; align-items: center; }
+.sponsor-row { color: #f0506e; font-weight: 600; }
+.sponsor-heart { margin-left: 4px; font-size: 12px; }
+
+/* 赞助弹层 */
+.sponsor-mask { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; z-index: 100; }
+.sponsor-card { width: 300px; background: #fff; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+.sponsor-title { font-size: 16px; font-weight: 700; color: #1a2b33; }
+.sponsor-sub { font-size: 12px; color: #9aa5b1; margin-top: 8px; text-align: center; line-height: 1.5; }
+.sponsor-qr { width: 240px; height: 300px; margin: 16px 0; background: #f3f6f9; border-radius: 8px; }
+.sponsor-actions { display: flex; gap: 10px; margin-top: 4px; }
+.sponsor-btn-a { background: #3eb575; color: #fff; font-size: 14px; font-weight: 600; padding: 10px 22px; border-radius: 22px; }
+.sponsor-btn-b { background: #f0f3f6; color: #5b6b75; font-size: 14px; padding: 10px 22px; border-radius: 22px; }

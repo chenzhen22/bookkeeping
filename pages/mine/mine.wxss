@@ -46,3 +46,13 @@
 .sponsor-actions { display: flex; gap: 10px; margin-top: 4px; }
 .sponsor-btn-a { background: #3eb575; color: #fff; font-size: 14px; font-weight: 600; padding: 10px 22px; border-radius: 22px; }
 .sponsor-btn-b { background: #f0f3f6; color: #5b6b75; font-size: 14px; padding: 10px 22px; border-radius: 22px; }
+
+/* 小泽助手弹层 */
+.xiaoze-mask { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; z-index: 100; }
+.xiaoze-card { width: 300px; background: #fff; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+.xiaoze-title { font-size: 16px; font-weight: 700; color: #1a2b33; }
+.xiaoze-sub { font-size: 12px; color: #9aa5b1; margin-top: 8px; text-align: center; line-height: 1.5; }
+.xiaoze-url { width: 100%; margin: 16px 0; padding: 12px; box-sizing: border-box; font-size: 13px; color: #3eb575; background: #f3f6f9; border-radius: 8px; word-break: break-all; text-align: center; }
+.xiaoze-actions { display: flex; gap: 10px; margin-top: 4px; }
+.xiaoze-btn-a { background: #3eb575; color: #fff; font-size: 14px; font-weight: 600; padding: 10px 22px; border-radius: 22px; }
+.xiaoze-btn-b { background: #f0f3f6; color: #5b6b75; font-size: 14px; padding: 10px 22px; border-radius: 22px; }

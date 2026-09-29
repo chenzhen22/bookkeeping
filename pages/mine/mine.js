@@ -18,7 +18,9 @@ Page({
     followCollapsed: true,
     inviteVisible: false,    // 邀请码弹层
     inviteQrPath: '',        // 邀请码小程序码临时路径
-    sponsorVisible: false     // 赞助弹层
+    sponsorVisible: false,    // 赞助弹层
+    xiaozeVisible: false,      // 小泽助手弹层
+    xiaozeUrl: ''             // 小泽助手链接
   },
 
   onShow() {
@@ -153,6 +155,20 @@ Page({
     this.setData({ sponsorVisible: true });
   },
   closeSponsor() { this.setData({ sponsorVisible: false }); },
+
+  // 小泽助手：个人主体不支持 web-view，复制链接到微信/浏览器打开
+  openXiaoze() {
+    track('xiaoze_click', { page: 'mine' });
+    this.setData({ xiaozeVisible: true, xiaozeUrl: 'https://wxyd.us.ci/api/h5.html' });
+  },
+  closeXiaoze() { this.setData({ xiaozeVisible: false }); },
+  copyXiaoze() {
+    if (!this.data.xiaozeUrl) return;
+    wx.setClipboardData({
+      data: this.data.xiaozeUrl,
+      success: () => wx.showToast({ title: '链接已复制，去微信打开', icon: 'none' })
+    });
+  },
   saveSponsorQr() {
     wx.getImageInfo({
       src: '/assets/sponsor-qr.jpg',

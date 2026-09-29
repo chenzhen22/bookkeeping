@@ -45,6 +45,7 @@
 
   <view class="card sec">
     <view class="set-row sponsor-row" bindtap="openSponsor">赞助薄荷账<text class="sponsor-heart">❤</text></view>
+    <view class="set-row" bindtap="openXiaoze">小泽助手</view>
     <view class="set-row" bindtap="clearCache">清除缓存</view>
     <view class="set-row" bindtap="onAbout">关于</view>
   </view>
@@ -59,6 +60,19 @@
     <view class="sponsor-actions">
       <view class="sponsor-btn-a" bindtap="saveSponsorQr">保存到相册</view>
       <view class="sponsor-btn-b" bindtap="closeSponsor">关闭</view>
+    </view>
+  </view>
+</view>
+
+<!-- 小泽助手弹层：个人主体小程序不支持 web-view，复制链接到微信/浏览器打开 -->
+<view class="xiaoze-mask" wx:if="{{xiaozeVisible}}" bindtap="closeXiaoze">
+  <view class="xiaoze-card" catchtap="noop">
+    <view class="xiaoze-title">小泽助手</view>
+    <view class="xiaoze-sub">点击下方复制链接，粘贴到微信聊天或浏览器即可打开助手。</view>
+    <view class="xiaoze-url" bindtap="copyXiaoze">{{xiaozeUrl}}</view>
+    <view class="xiaoze-actions">
+      <view class="xiaoze-btn-a" bindtap="copyXiaoze">复制链接</view>
+      <view class="xiaoze-btn-b" bindtap="closeXiaoze">关闭</view>
     </view>
   </view>
 </view>

@@ -1,4 +1,5 @@
 const { callCloud, shareQr, requestFollow, listFollows, approveFollow, rejectFollow, setAlias, unfollow, setAllowFollow, wxacode } = require('../../utils/db.js');
+const { parseToCents, formatYuan } = require('../../utils/format.js');
 const { parseFollowPayload, buildFollowPath } = require('../../utils/qr.js');
 const { track } = require('../../utils/track.js');
 const { refreshMsgBadge } = require('../../utils/msg-badge.js');
@@ -20,7 +21,10 @@ Page({
     inviteQrPath: '',        // 邀请码小程序码临时路径
     sponsorVisible: false,    // 赞助弹层
     xiaozeVisible: false,      // 小泽助手弹层
-    xiaozeUrl: ''             // 小泽助手链接
+    xiaozeUrl: '',             // 小泽助手链接
+    budgetVisible: false,      // 月度预算设置弹层
+    budgetInput: '',           // 预算输入（元）
+    budgetLabel: '未设置'       // 我的页展示用
   },
 
   onShow() {
@@ -32,7 +36,7 @@ Page({
 
   async loadUser() {
     if (app.globalData.userInfo) {
-      this.setData({ user: app.globalData.userInfo });
+      this.setData({ user: app.globalData.userInfo, budgetLabel: this._budgetLabel(app.globalData.userInfo.monthlyBudget) });
       this._maybeFocusNick();
       return;
     }
@@ -41,7 +45,7 @@ Page({
       if (r && r.user) {
         app.globalData.userInfo = r.user;
         if (r.openid) app.globalData.myOpenid = r.openid;
-        this.setData({ user: r.user });
+        this.setData({ user: r.user, budgetLabel: this._budgetLabel(r.user.monthlyBudget) });
         this._maybeFocusNick();
       }
     } catch (e) { /* 静默：未授权不阻断 */ }
@@ -168,6 +172,26 @@ Page({
       data: this.data.xiaozeUrl,
       success: () => wx.showToast({ title: '链接已复制，去微信打开', icon: 'none' })
     });
+  },
+
+  // 月度预算：读取当前值进入设置弹层
+  _budgetLabel(cents) { return (cents && cents > 0) ? '¥' + formatYuan(cents) : '未设置'; },
+  openBudget() {
+    const u = app.globalData.userInfo || {};
+    const budget = u.monthlyBudget || 0;
+    this.setData({
+      budgetVisible: true,
+      budgetInput: budget ? (budget / 100).toFixed(2) : '',
+      budgetLabel: this._budgetLabel(budget)
+    });
+  },
+  onBudgetInput(e) { this.setData({ budgetInput: e.detail.value }); },
+  closeBudget() { this.setData({ budgetVisible: false }); },
+  async saveBudget() {
+    const cents = parseToCents(this.data.budgetInput);
+    await this.updateUser({ monthlyBudget: cents });
+    this.setData({ budgetVisible: false, budgetLabel: this._budgetLabel(cents) });
+    wx.showToast({ title: cents ? '预算已设置' : '已关闭预算', icon: 'success' });
   },
   saveSponsorQr() {
     wx.getImageInfo({

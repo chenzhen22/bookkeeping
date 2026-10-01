@@ -56,3 +56,17 @@
 .xiaoze-actions { display: flex; gap: 10px; margin-top: 4px; }
 .xiaoze-btn-a { background: #3eb575; color: #fff; font-size: 14px; font-weight: 600; padding: 10px 22px; border-radius: 22px; }
 .xiaoze-btn-b { background: #f0f3f6; color: #5b6b75; font-size: 14px; padding: 10px 22px; border-radius: 22px; }
+
+/* 月度预算弹层 */
+.budget-mask { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; z-index: 100; }
+.budget-card { width: 300px; background: #fff; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+.budget-title { font-size: 16px; font-weight: 700; color: #1a2b33; align-self: flex-start; }
+.budget-sub { font-size: 12px; color: #9aa5b1; margin-top: 6px; align-self: flex-start; }
+.budget-input-wrap { display: flex; align-items: center; width: 100%; margin: 16px 0 6px; padding: 10px 12px; box-sizing: border-box; background: #f3f6f9; border-radius: 10px; }
+.budget-yen { font-size: 18px; font-weight: 700; color: #1a2b33; margin-right: 8px; }
+.budget-input { flex: 1; font-size: 18px; color: #1a2b33; }
+.budget-tip { width: 100%; text-align: left; font-size: 11px; color: #9aa5b1; }
+.budget-actions { display: flex; gap: 10px; margin-top: 16px; width: 100%; }
+.budget-btn-a { flex: 1; text-align: center; background: #3eb575; color: #fff; font-size: 14px; font-weight: 600; padding: 10px 0; border-radius: 22px; }
+.budget-btn-b { flex: 1; text-align: center; background: #f0f3f6; color: #5b6b75; font-size: 14px; padding: 10px 0; border-radius: 22px; }
+.set-val { float: right; color: #9aa5b1; font-size: 13px; }

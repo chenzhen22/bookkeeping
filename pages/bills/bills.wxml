@@ -11,6 +11,15 @@
     <view class="m-btn muted" bindtap="nextMonth">下月 ›</view>
   </view>
 
+  <!-- 月度预算进度：已设预算且看自己时显示 -->
+  <view class="budget-bar" wx:if="{{budgetBar}}">
+    <view class="bb-top">
+      <text class="bb-label">本月预算 ¥{{budgetBar.budgetLabel}}</text>
+      <text class="bb-remain {{budgetBar.overspent ? 'over' : ''}}">{{budgetBar.overspent ? '已超 ¥' + budgetBar.overLabel : '剩余 ¥' + budgetBar.remainLabel}}</text>
+    </view>
+    <view class="bb-track"><view class="bb-fill {{budgetBar.overspent ? 'over' : ''}}" style="width:{{budgetBar.percent}}%"></view></view>
+  </view>
+
   <!-- 首访引导横幅：只出现一次，点「记第一笔」直达记账 -->
   <view class="guide" wx:if="{{showGuide && !viewer}}">
     <view class="g-body">

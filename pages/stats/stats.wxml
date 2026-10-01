@@ -20,6 +20,19 @@
     </view>
   </view>
 
+  <!-- 月度预算卡：仅月视图自己看且已设预算时 -->
+  <view class="card budget-card" wx:if="{{budgetCard}}">
+    <view class="bc-top">
+      <text class="bc-title">月度预算</text>
+      <text class="bc-remain {{budgetCard.overspent ? 'over' : ''}}">{{budgetCard.overspent ? '已超 ¥' + budgetCard.overLabel : '剩余 ¥' + budgetCard.remainLabel}}</text>
+    </view>
+    <view class="bc-amounts">
+      <text class="bc-spent">已花 ¥{{budgetCard.spentLabel}}</text>
+      <text class="muted">/ 预算 ¥{{budgetCard.budgetLabel}}</text>
+    </view>
+    <view class="bc-track"><view class="bc-fill {{budgetCard.overspent ? 'over' : ''}}" style="width:{{budgetCard.percent}}%"></view></view>
+  </view>
+
   <!-- 环比洞察：把「数据展示」升级为「洞察」（仅月视图自己看时） -->
   <view class="card insight {{insight.dir}}" wx:if="{{insight && insight.show}}">
     <view class="ins-top">

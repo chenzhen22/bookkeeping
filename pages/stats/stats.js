@@ -1,6 +1,7 @@
-const { getStats, wxacode } = require('../../utils/db.js');
+const { getStats, wxacode, callCloud } = require('../../utils/db.js');
 const { computeInsight } = require('../../utils/insight.js');
 const { formatYuan } = require('../../utils/format.js');
+const { computeBudget } = require('../../utils/budget.js');
 const { startOfDay } = require('../../utils/date.js');
 const { BUILTIN_CATEGORIES } = require('../../constants/categories.js');
 const { refreshMsgBadge } = require('../../utils/msg-badge.js');
@@ -26,10 +27,11 @@ Page({
     barData: [],
     detailList: [],         // day 视图明细
     viewer: null,           // null=看自己
-    insight: null          // 环比洞察
+    insight: null,         // 环比洞察
+    budgetCard: null        // 月度预算卡（未设置预算为 null）
   },
   onLoad() { this.applyViewer(); this.refresh().catch(() => {}); },
-  onShow() { this.applyViewer(); this.refresh().catch(() => {}); refreshMsgBadge(); },
+  onShow() { this.applyViewer(); this.refresh().catch(() => {}); this.ensureUser(); refreshMsgBadge(); },
   applyViewer() {
     const v = app.globalData.viewer || null;
     this.setData({ viewer: v });
@@ -149,6 +151,35 @@ Page({
       } catch (e) { console.error('[stats] insight', e); }
     }
     this.setData({ insight: insight || null });
+    this._applyBudgetCard();
+  },
+  // 确保拿到 userInfo（含 monthlyBudget）。app.js 启动会 login，这里兜底补一次
+  ensureUser() {
+    if (app.globalData.userInfo) { this._applyBudgetCard(); return; }
+    callCloud('login').then(r => {
+      if (r && r.user) { app.globalData.userInfo = r.user; this._applyBudgetCard(); }
+    }).catch(() => {});
+  },
+  // 月视图 + 自己看 + 已设预算时，计算预算卡数据
+  _applyBudgetCard() {
+    const u = app.globalData.userInfo || {};
+    const budget = u.monthlyBudget || 0;
+    if (this.data.range !== 'month' || this.data.viewer || !budget) {
+      this.setData({ budgetCard: null });
+      return;
+    }
+    const spent = this.data.totalCents || 0;
+    const r = computeBudget(budget, spent);
+    this.setData({
+      budgetCard: {
+        budgetLabel: formatYuan(budget),
+        spentLabel: formatYuan(spent),
+        percent: r.percentClamped,
+        overspent: r.overspent,
+        remainLabel: r.overspent ? '' : formatYuan(r.remainingCents),
+        overLabel: r.overspent ? formatYuan(Math.abs(r.remainingCents)) : ''
+      }
+    });
   },
   labelFor() {
     const d = new Date(this.data.cursor);

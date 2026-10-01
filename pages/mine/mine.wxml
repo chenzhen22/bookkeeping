@@ -44,6 +44,7 @@
   </view>
 
   <view class="card sec">
+    <view class="set-row" bindtap="openBudget">月度预算<text class="set-val">{{budgetLabel}}</text></view>
     <view class="set-row sponsor-row" bindtap="openSponsor">赞助薄荷账<text class="sponsor-heart">❤</text></view>
     <view class="set-row" bindtap="openXiaoze">小泽助手</view>
     <view class="set-row" bindtap="clearCache">清除缓存</view>
@@ -73,6 +74,23 @@
     <view class="xiaoze-actions">
       <view class="xiaoze-btn-a" bindtap="copyXiaoze">复制链接</view>
       <view class="xiaoze-btn-b" bindtap="closeXiaoze">关闭</view>
+    </view>
+  </view>
+</view>
+
+<!-- 月度预算设置弹层 -->
+<view class="budget-mask" wx:if="{{budgetVisible}}" bindtap="closeBudget">
+  <view class="budget-card" catchtap="noop">
+    <view class="budget-title">月度预算</view>
+    <view class="budget-sub">设置每月支出上限，超支时提醒你</view>
+    <view class="budget-input-wrap">
+      <text class="budget-yen">¥</text>
+      <input class="budget-input" type="digit" placeholder="如 2000" value="{{budgetInput}}" bindinput="onBudgetInput" focus="{{budgetVisible}}" />
+    </view>
+    <view class="budget-tip">留空或填 0 表示关闭预算</view>
+    <view class="budget-actions">
+      <view class="budget-btn-a" bindtap="saveBudget">保存</view>
+      <view class="budget-btn-b" bindtap="closeBudget">取消</view>
     </view>
   </view>
 </view>

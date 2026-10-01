@@ -1,4 +1,5 @@
-const { getBillsRange, saveBill, deleteBill, getStreak, subscribeReminder } = require('../../utils/db.js');
+const { getBillsRange, saveBill, deleteBill, getStreak, subscribeReminder, callCloud } = require('../../utils/db.js');
+const { computeBudget, budgetKeyFor } = require('../../utils/budget.js');
 const { TEMPLATE_ID } = require('../../constants/subscribe.js');
 const { getMonthRange, shiftMonth } = require('../../utils/date.js');
 const { formatYuan, formatMonthLabel } = require('../../utils/format.js');
@@ -25,7 +26,8 @@ Page({
     viewer: null,          // null=看自己；{openid,nickName}=看被关注者
     showGuide: false,      // 首访引导横幅（本地标记，只出现一次）
     streak: 0,             // 连续记账天数（getStreak）
-    remindQuota: 0         // 剩余每日提醒推送额度（订阅授权次数）
+    remindQuota: 0,        // 剩余每日提醒推送额度（订阅授权次数）
+    budgetBar: null        // 顶部预算进度条数据（未设置预算为 null）
   },
   onLoad() {
     this.applyViewer();
@@ -36,6 +38,7 @@ Page({
     this.applyViewer();
     this.refresh().catch(() => {});
     this.loadStreak();
+    this.ensureUser();
     refreshMsgBadge();
   },
   async loadStreak() {
@@ -140,6 +143,7 @@ Page({
       groups,
       cardVisible: false
     });
+    this._applyBudgetBar();
   },
   prevMonth() { this.setData({ cursor: shiftMonth(new Date(this.data.cursor), -1).getTime() }, () => this.refresh().catch(() => {})); },
   nextMonth() {
@@ -166,16 +170,60 @@ Page({
       if (p.again) {
         wx.showToast({ title: '已记一笔', icon: 'none' });
         if (card) card.saveDone();
-        this.refresh().catch(() => {});
       } else {
         this.setData({ cardVisible: false });
         if (card) card.saveDone();
-        this.refresh().catch(() => {});
       }
       this.loadStreak();
       this.markFirstBill();
       this.maybeAskSubscribe();
+      await this.refresh();
+      this._checkOverspend();
     } catch (err) { wx.showToast({ title: '保存失败', icon: 'none' }); if (card) card.saveDone(); }
+  },
+  // 确保拿到 userInfo（含 monthlyBudget）。app.js 启动会 login，这里兜底补一次
+  ensureUser() {
+    if (app.globalData.userInfo) { this._applyBudgetBar(); return; }
+    callCloud('login').then(r => {
+      if (r && r.user) { app.globalData.userInfo = r.user; this._applyBudgetBar(); }
+    }).catch(() => {});
+  },
+  // 依据本月已花与预算，计算顶部预算条数据
+  _applyBudgetBar() {
+    const u = app.globalData.userInfo || {};
+    const budget = u.monthlyBudget || 0;
+    if (!budget || this.data.viewer) { this.setData({ budgetBar: null }); return; }
+    const spent = this.data.monthTotal || 0;
+    const r = computeBudget(budget, spent);
+    this.setData({
+      budgetBar: {
+        budgetLabel: formatYuan(budget),
+        spentLabel: formatYuan(spent),
+        percent: r.percentClamped,
+        overspent: r.overspent,
+        remainLabel: r.overspent ? '' : formatYuan(r.remainingCents),
+        overLabel: r.overspent ? formatYuan(Math.abs(r.remainingCents)) : ''
+      }
+    });
+  },
+  // 记账保存后检测：本月首次超支时弹一次提醒（按 YYYY-MM 去重，避免重复轰炸）
+  _checkOverspend() {
+    if (this.data.viewer) return;
+    const u = app.globalData.userInfo || {};
+    const budget = u.monthlyBudget || 0;
+    if (!budget) return;
+    const spent = this.data.monthTotal || 0;
+    if (spent <= budget) return;
+    const key = 'bohe_overspend_' + budgetKeyFor(new Date(this.data.cursor));
+    if (wx.getStorageSync(key)) return;   // 本月已提醒过
+    wx.setStorageSync(key, 1);
+    const over = spent - budget;
+    wx.showModal({
+      title: '本月已超预算',
+      content: `本月已花 ¥${formatYuan(spent)}，预算 ¥${formatYuan(budget)}，超出 ¥${formatYuan(over)}。去统计页看看哪类花最多？`,
+      confirmText: '去统计', cancelText: '知道了',
+      success: (m) => { if (m.confirm) wx.switchTab({ url: '/pages/stats/stats' }); }
+    });
   },
   onItemEdit(e) {
     const bill = e.detail.bill;

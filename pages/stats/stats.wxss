@@ -41,3 +41,15 @@
 .viewer-bar { position: fixed; left: 0; right: 0; bottom: 56px; z-index: 60; display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: #fff; box-shadow: 0 -2px 8px rgba(0,0,0,.06); }
 .vb-name { font-size: 13px; color: #1a2b33; }
 .vb-back { font-size: 13px; color: #3eb575; font-weight: 600; }
+
+/* 月度预算卡 */
+.budget-card { background: #fff; }
+.bc-top { display: flex; justify-content: space-between; align-items: baseline; }
+.bc-title { font-size: 14px; font-weight: 600; color: #1a2b33; }
+.bc-remain { font-size: 13px; color: #3eb575; }
+.bc-remain.over { color: #e3524f; }
+.bc-amounts { display: flex; gap: 6px; align-items: baseline; margin: 8px 0 10px; font-size: 13px; }
+.bc-spent { font-weight: 600; color: #1a2b33; }
+.bc-track { height: 10px; background: #eef2f5; border-radius: 5px; overflow: hidden; }
+.bc-fill { height: 100%; background: #3eb575; border-radius: 5px; transition: width .3s; }
+.bc-fill.over { background: #e3524f; }

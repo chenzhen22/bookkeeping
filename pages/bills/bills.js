@@ -1,8 +1,9 @@
 const { getBillsRange, saveBill, deleteBill, getStreak, subscribeReminder, callCloud } = require('../../utils/db.js');
 const { computeBudget, budgetKeyFor } = require('../../utils/budget.js');
 const { TEMPLATE_ID } = require('../../constants/subscribe.js');
-const { getMonthRange, shiftMonth, getWeekPartRange, getPrevWeekPartRange, daysPassedInWeek } = require('../../utils/date.js');
+const { getMonthRange, shiftMonth, getWeekPartRange, getPrevWeekPartRange, daysPassedInWeek, startOfDay, endOfDay } = require('../../utils/date.js');
 const { computeWeekly } = require('../../utils/weekly.js');
+const { extractTemplates } = require('../../utils/templates.js');
 const { formatYuan, formatMonthLabel } = require('../../utils/format.js');
 const { BUILTIN_CATEGORIES } = require('../../constants/categories.js');
 const { refreshMsgBadge } = require('../../utils/msg-badge.js');
@@ -29,7 +30,8 @@ Page({
     streak: 0,             // 连续记账天数（getStreak）
     remindQuota: 0,        // 剩余每日提醒推送额度（订阅授权次数）
     budgetBar: null,       // 顶部预算进度条数据（未设置预算为 null）
-    weekly: null           // 本周小结卡片数据（看他人/无数据时为 null）
+    weekly: null,          // 本周小结卡片数据（看他人/无数据时为 null）
+    templates: []          // 记账快捷模板（智能提取的高频金额+分类组合）
   },
   onLoad() {
     this.applyViewer();
@@ -146,8 +148,8 @@ Page({
       cardVisible: false
     });
     this._applyBudgetBar();
-    if (v) this.setData({ weekly: null });
-    else this._loadWeekly().catch(() => {});
+    if (v) { this.setData({ weekly: null, templates: [] }); }
+    else { this._loadWeekly().catch(() => {}); this._loadTemplates().catch(() => {}); }
   },
   prevMonth() { this.setData({ cursor: shiftMonth(new Date(this.data.cursor), -1).getTime() }, () => this.refresh().catch(() => {})); },
   nextMonth() {
@@ -225,6 +227,28 @@ Page({
     } catch (e) {
       console.error('[bills] _loadWeekly', e);
       this.setData({ weekly: null });
+    }
+  },
+  // 智能记账模板：从近 30 天账单提取高频(金额+分类)组合，零配置
+  async _loadTemplates() {
+    if (this.data.viewer) { this.setData({ templates: [] }); return; }
+    try {
+      const end = endOfDay(new Date());
+      const start = startOfDay(new Date());
+      start.setDate(start.getDate() - 30);
+      const r = await getBillsRange(start, end);
+      const bills = (r && r.ok) ? (r.bills || []) : [];
+      const list = extractTemplates(bills, 3).map(t => ({
+        amount: t.amount,
+        category: t.category,
+        count: t.count,
+        catName: (catMeta[t.category] && catMeta[t.category].name) || t.category,
+        amountLabel: formatYuan(t.amount)
+      }));
+      this.setData({ templates: list });
+    } catch (e) {
+      console.error('[bills] _loadTemplates', e);
+      this.setData({ templates: [] });
     }
   },
   // 记账保存后检测：本月首次超支时弹一次提醒（按 YYYY-MM 去重，避免重复轰炸）

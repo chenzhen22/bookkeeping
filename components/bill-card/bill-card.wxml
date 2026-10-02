@@ -9,6 +9,16 @@
     <view class="amt-label">支出{{catName ? ' · ' + catName : ''}}</view>
     <view class="amt"><text class="cur">¥</text> {{amountStr || '0.00'}}</view>
 
+    <view class="tpls" wx:if="{{templates.length}}">
+      <scroll-view scroll-x enable-flex class="tpl-scroll">
+        <view wx:for="{{templates}}" wx:key="category"
+          class="tpl" data-amount="{{item.amount}}" data-category="{{item.category}}" bindtap="tplTap">
+          <text class="tpl-amt">¥{{item.amountLabel}}</text>
+          <text class="tpl-cat">{{item.catName}}</text>
+        </view>
+      </scroll-view>
+    </view>
+
     <scroll-view scroll-x class="cats" enable-flex>
       <view wx:for="{{categories}}" wx:key="key"
         class="cat {{item.key===category ? 'on' : ''}}"

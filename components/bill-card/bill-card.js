@@ -1,4 +1,5 @@
 const { parseToCents, formatYuan } = require('../../utils/format.js');
+const { track } = require('../../utils/track.js');
 
 const WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
@@ -6,6 +7,7 @@ Component({
   properties: {
     visible: { type: Boolean, value: false },
     categories: { type: Array, value: [] },
+    templates: { type: Array, value: [] }, // 智能记账模板 [{amount,category,catName,amountLabel}]
     editBill: { type: Object, value: null } // 非空=编辑模式
   },
   data: {
@@ -76,6 +78,19 @@ Component({
     pickCat(e) {
       const { key, name } = e.currentTarget.dataset;
       this.setData({ category: key, catName: name });
+    },
+    // 点击快捷模板：预填金额+分类，保留用户确认（避免误记，仍可改）
+    tplTap(e) {
+      const { amount, category } = e.currentTarget.dataset;
+      if (!category) return;
+      const cat = (this.data.categories.find(c => c.key === category) || {});
+      this.setData({
+        amountStr: formatYuan(amount),
+        amountPristine: true, // 已预填，首次按键=替换
+        category,
+        catName: cat.name || ''
+      });
+      track('quick_bill_used', { category });
     },
     onNote(e) { this.setData({ note: e.detail.value }); },
     onDate(e) {

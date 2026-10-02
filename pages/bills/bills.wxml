@@ -67,7 +67,7 @@
 
   <view class="fab fab-search" bindtap="goSearch" wx:if="{{!viewer}}">🔍</view>
   <view class="fab" bindtap="openCard" wx:if="{{!viewer}}">＋</view>
-  <bill-card id="billCard" visible="{{cardVisible}}" categories="{{categories}}"
+  <bill-card id="billCard" visible="{{cardVisible}}" categories="{{categories}}" templates="{{templates}}"
     editBill="{{editBill}}" bind:save="onSave" bind:close="closeCard"></bill-card>
 
   <view class="viewer-bar" wx:if="{{viewer}}">

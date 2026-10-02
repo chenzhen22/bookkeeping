@@ -1,7 +1,8 @@
 const { getBillsRange, saveBill, deleteBill, getStreak, subscribeReminder, callCloud } = require('../../utils/db.js');
 const { computeBudget, budgetKeyFor } = require('../../utils/budget.js');
 const { TEMPLATE_ID } = require('../../constants/subscribe.js');
-const { getMonthRange, shiftMonth } = require('../../utils/date.js');
+const { getMonthRange, shiftMonth, getWeekPartRange, getPrevWeekPartRange, daysPassedInWeek } = require('../../utils/date.js');
+const { computeWeekly } = require('../../utils/weekly.js');
 const { formatYuan, formatMonthLabel } = require('../../utils/format.js');
 const { BUILTIN_CATEGORIES } = require('../../constants/categories.js');
 const { refreshMsgBadge } = require('../../utils/msg-badge.js');
@@ -27,7 +28,8 @@ Page({
     showGuide: false,      // 首访引导横幅（本地标记，只出现一次）
     streak: 0,             // 连续记账天数（getStreak）
     remindQuota: 0,        // 剩余每日提醒推送额度（订阅授权次数）
-    budgetBar: null        // 顶部预算进度条数据（未设置预算为 null）
+    budgetBar: null,       // 顶部预算进度条数据（未设置预算为 null）
+    weekly: null           // 本周小结卡片数据（看他人/无数据时为 null）
   },
   onLoad() {
     this.applyViewer();
@@ -144,6 +146,8 @@ Page({
       cardVisible: false
     });
     this._applyBudgetBar();
+    if (v) this.setData({ weekly: null });
+    else this._loadWeekly().catch(() => {});
   },
   prevMonth() { this.setData({ cursor: shiftMonth(new Date(this.data.cursor), -1).getTime() }, () => this.refresh().catch(() => {})); },
   nextMonth() {
@@ -205,6 +209,23 @@ Page({
         overLabel: r.overspent ? formatYuan(Math.abs(r.remainingCents)) : ''
       }
     });
+  },
+  // 拉取本周至今与上周同期支出，计算「本周小结」卡片
+  async _loadWeekly() {
+    const today = new Date();
+    try {
+      const [wc, wp] = await Promise.all([
+        getBillsRange(getWeekPartRange(today).start, getWeekPartRange(today).end),
+        getBillsRange(getPrevWeekPartRange(today).start, getPrevWeekPartRange(today).end)
+      ]);
+      const sum = (r) => (r && r.ok && r.bills) ? r.bills.reduce((s, b) => s + (b.amount || 0), 0) : 0;
+      this.setData({
+        weekly: computeWeekly(sum(wc), sum(wp), daysPassedInWeek(today))
+      });
+    } catch (e) {
+      console.error('[bills] _loadWeekly', e);
+      this.setData({ weekly: null });
+    }
   },
   // 记账保存后检测：本月首次超支时弹一次提醒（按 YYYY-MM 去重，避免重复轰炸）
   _checkOverspend() {

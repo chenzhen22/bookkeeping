@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { getMonthRange, getYearRange, getDayRange, shiftMonth, getRange } = require('../utils/date.js');
+const { getMonthRange, getYearRange, getDayRange, shiftMonth, getRange, getMonday, getWeekPartRange, getPrevWeekPartRange, daysPassedInWeek } = require('../utils/date.js');
 
 test('getMonthRange 返回月起 00:00:00 到月末 23:59:59.999', () => {
   const { start, end } = getMonthRange(new Date('2026-08-15T10:00:00'));
@@ -39,4 +39,26 @@ test('getRange 按 range 分派', () => {
   assert.strictEqual(getRange('month', d).end.getDate(), 31);
   assert.strictEqual(getRange('year', d).start.getMonth(), 0);
   assert.strictEqual(getRange('year', d).end.getMonth(), 11);
+});
+
+test('getMonday 取本周一，周日记上周一', () => {
+  assert.strictEqual(getMonday(new Date('2026-08-11T10:00:00')).getDate(), 10); // 周二 -> 周一08-10
+  assert.strictEqual(getMonday(new Date('2026-08-09T10:00:00')).getDate(), 3);  // 周日 -> 上周一08-03
+  assert.strictEqual(getMonday(new Date('2026-08-10T10:00:00')).getDate(), 10); // 周一 -> 08-10
+});
+
+test('getWeekPartRange 与 getPrevWeekPartRange 等长且错开 7 天', () => {
+  const d = new Date('2026-08-12T15:00:00'); // 周三
+  const cur = getWeekPartRange(d);
+  const prev = getPrevWeekPartRange(d);
+  const curDays = Math.round((cur.end - cur.start) / 86400000);
+  const prevDays = Math.round((prev.end - prev.start) / 86400000);
+  assert.strictEqual(curDays, prevDays); // 等长，公平环比
+  assert.strictEqual(Math.round((cur.start - prev.start) / 86400000), 7); // 错开一周
+});
+
+test('daysPassedInWeek 周一到周日为 1~7', () => {
+  assert.strictEqual(daysPassedInWeek(new Date('2026-08-10T10:00:00')), 1); // 周一
+  assert.strictEqual(daysPassedInWeek(new Date('2026-08-12T10:00:00')), 3); // 周三
+  assert.strictEqual(daysPassedInWeek(new Date('2026-08-16T10:00:00')), 7); // 周日
 });

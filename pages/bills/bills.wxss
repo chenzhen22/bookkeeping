@@ -40,3 +40,15 @@
 .bb-track { height: 8px; background: #eef2f5; border-radius: 4px; overflow: hidden; }
 .bb-fill { height: 100%; background: #3eb575; border-radius: 4px; transition: width .3s; }
 .bb-fill.over { background: #e3524f; }
+
+/* 本周小结卡片 */
+.week-card { margin: 10px 16px 0; padding: 12px 14px; background: #fff; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.wc-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.wc-title { font-size: 13px; font-weight: 600; color: #1a2b33; }
+.wc-amt { font-size: 20px; font-weight: 700; color: #1a2b33; }
+.wc-foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+.wc-tag { color: #9aa5b1; }
+.wc-tag.up { color: #e3524f; }
+.wc-tag.down { color: #3eb575; }
+.wc-tag.flat { color: #9aa5b1; }
+.wc-avg { color: #9aa5b1; }

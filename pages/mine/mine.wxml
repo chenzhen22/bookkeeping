@@ -6,6 +6,18 @@
     <input class="nick" type="nickname" placeholder="点击设置薄荷账昵称" value="{{user.nickName}}" focus="{{nickFocus}}" bindinput="onNickInput" bindblur="onNickBlur"></input>
   </view>
 
+  <!-- 我的成就徽章墙：纯前端，驱动连续记账与省钱 -->
+  <view class="card sec badges-card">
+    <view class="sec-title">我的成就<text class="badge-count">{{badgeCount}}/{{badgeTotal}}</text></view>
+    <view class="badge-grid">
+      <view class="badge-item {{item.unlocked ? 'on' : 'off'}}" wx:for="{{badges}}" wx:key="key">
+        <view class="badge-ico">{{item.icon}}</view>
+        <view class="badge-name">{{item.name}}</view>
+        <view class="badge-tip">{{item.unlocked ? item.desc : item.progress}}</view>
+      </view>
+    </view>
+  </view>
+
   <view class="card sec">
     <view class="sec-title collapse-head" bindtap="toggleCats">
       分类管理<text class="arrow {{catCollapsed ? '' : 'open'}}">›</text>

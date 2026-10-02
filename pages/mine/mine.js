@@ -1,8 +1,10 @@
-const { callCloud, shareQr, requestFollow, listFollows, approveFollow, rejectFollow, setAlias, unfollow, setAllowFollow, wxacode } = require('../../utils/db.js');
+const { callCloud, shareQr, requestFollow, listFollows, approveFollow, rejectFollow, setAlias, unfollow, setAllowFollow, wxacode, getStreak, getBillsRange } = require('../../utils/db.js');
 const { parseToCents, formatYuan } = require('../../utils/format.js');
 const { parseFollowPayload, buildFollowPath } = require('../../utils/qr.js');
 const { track } = require('../../utils/track.js');
 const { refreshMsgBadge } = require('../../utils/msg-badge.js');
+const { getMonthRange } = require('../../utils/date.js');
+const { computeBadges } = require('../../utils/badges.js');
 const app = getApp();
 
 Page({
@@ -24,13 +26,17 @@ Page({
     xiaozeUrl: '',             // 小泽助手链接
     budgetVisible: false,      // 月度预算设置弹层
     budgetInput: '',           // 预算输入（元）
-    budgetLabel: '未设置'       // 我的页展示用
+    budgetLabel: '未设置',      // 我的页展示用
+    badges: [],                // 成就徽章列表
+    badgeCount: 0,             // 已解锁数
+    badgeTotal: 0              // 徽章总数
   },
 
   onShow() {
     this.loadUser();
     this.loadCats();
     this.loadFollows();
+    this._loadBadges();
     refreshMsgBadge();
   },
 
@@ -49,6 +55,29 @@ Page({
         this._maybeFocusNick();
       }
     } catch (e) { /* 静默：未授权不阻断 */ }
+  },
+
+  // 成就徽章：拉连续天数+本月账单，结合本地首笔标记算出徽章墙
+  async _loadBadges() {
+    if (!app.globalData.userInfo) {
+      try { const r = await callCloud('login'); if (r && r.user) app.globalData.userInfo = r.user; } catch (e) {}
+    }
+    const u = app.globalData.userInfo || {};
+    const budget = u.monthlyBudget || 0;
+    try {
+      const { start, end } = getMonthRange(new Date());
+      const [sr, br] = await Promise.all([getStreak(), getBillsRange(start, end)]);
+      const streak = (sr && sr.ok) ? (sr.streak || 0) : 0;
+      const bills = (br && br.ok) ? (br.bills || []) : [];
+      const monthTotal = bills.reduce((s, b) => s + (b.amount || 0), 0);
+      const monthCount = bills.length;
+      const hasFirstBill = !!wx.getStorageSync('bohe_tracked_first_bill') || monthCount > 0;
+      const list = computeBadges({ streak, hasFirstBill, monthlyBudget: budget, monthTotal, monthCount });
+      const count = list.filter(b => b.unlocked).length;
+      this.setData({ badges: list, badgeCount: count, badgeTotal: list.length });
+    } catch (e) {
+      console.error('[mine] _loadBadges', e);
+    }
   },
 
   // 邀请好友关注我：转发分享卡片直达关注确认页

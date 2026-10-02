@@ -70,3 +70,14 @@
 .budget-btn-a { flex: 1; text-align: center; background: #3eb575; color: #fff; font-size: 14px; font-weight: 600; padding: 10px 0; border-radius: 22px; }
 .budget-btn-b { flex: 1; text-align: center; background: #f0f3f6; color: #5b6b75; font-size: 14px; padding: 10px 0; border-radius: 22px; }
 .set-val { float: right; color: #9aa5b1; font-size: 13px; }
+
+/* 成就徽章墙 */
+.badges-card { margin: 0 16px 12px; padding: 14px; }
+.badge-count { margin-left: 6px; font-size: 12px; font-weight: 400; color: #3eb575; }
+.badge-grid { display: flex; flex-wrap: wrap; margin-top: 6px; }
+.badge-item { width: 33.33%; box-sizing: border-box; padding: 10px 4px; text-align: center; }
+.badge-ico { font-size: 26px; line-height: 1; }
+.badge-item.off .badge-ico { filter: grayscale(1); opacity: .4; }
+.badge-name { font-size: 12px; font-weight: 600; color: #1a2b33; margin-top: 6px; }
+.badge-item.off .badge-name { color: #9aa5b1; }
+.badge-tip { font-size: 10px; color: #9aa5b1; margin-top: 2px; line-height: 1.3; }
